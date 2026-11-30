@@ -3,8 +3,11 @@
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
+import { Bloom, EffectComposer, Noise, Vignette } from "@react-three/postprocessing";
+import { BlendFunction } from "postprocessing";
 import {
   AdditiveBlending,
+  LineSegments,
   AmbientLight,
   BackSide,
   Box3,
@@ -12,8 +15,10 @@ import {
   BufferGeometry,
   Color,
   DirectionalLight,
-  DynamicDrawUsage,
+  EdgesGeometry,
   Group,
+  Matrix4,
+  PointLight,
   CircleGeometry,
   Mesh,
   MeshBasicMaterial,
@@ -24,92 +29,59 @@ import {
   SpotLight,
   Vector3,
 } from "three";
-import type { LineBasicMaterial, MeshStandardMaterial, Object3D } from "three";
+import type { MeshStandardMaterial, Object3D } from "three";
 
-const SLIDE = 0.95;
-const DRAW = 2.6;
-const HOLD = 1;
-const FADE = 0.65;
+const ENTER = 0.4;
+const SETTLE = 0.28;
+const SCAN = 1.55;
+const READ = 0.5;
+const RESTORE = 0.5;
+const HOLD = 0.4;
+const EXIT = 0.3;
 const TARGET = 2.2;
-const RINGS = 12;
-const AROUND = 28;
-const POINT_COUNT = RINGS * AROUND;
-const SCAN_GAP = 0.22;
-const SEGMENT_COUNT = RINGS * AROUND + (RINGS - 1) * AROUND;
-const LINE_FLOATS = SEGMENT_COUNT * 6;
 const FACE = 0.58;
+const PITCH = 0.12;
+const XRAY = new Color("#102848");
+const SCAN_GLOW = new Color("#1c6cff");
 
-const MODELS = [
-  "/food_can_415g.glb",
-  "/medicine_pill_bottle_with_label.glb",
-  "/t-shirt.glb",
-  "/9v_battery.glb",
-  "/bike_tire.glb",
-  "/coffee_pack.glb",
-  "/drill.glb",
-  "/haier_refrigerator.glb",
-  "/light_bulb.glb",
-] as const;
+const MODELS = ["/bulb_updated.glb", "/boots_updated.glb", "/tire_updated.glb", "/wine_updated.glb", "/apple_updated.glb", "/battery_updated.glb", "/satellite_updated.glb"] as const;
 
-const FACE_YAW: Partial<Record<(typeof MODELS)[number], number>> = {
-  "/9v_battery.glb": -Math.PI / 2,
-  "/coffee_pack.glb": Math.PI / 2,
-  "/haier_refrigerator.glb": Math.PI,
+const FACE_YAW: Partial<Record<(typeof MODELS)[number], number>> = {};
+
+const FIT: Partial<Record<(typeof MODELS)[number], number>> = {
+  "/apple_updated.glb": 0.82,
+  "/satellite_updated.glb": 0.92,
 };
 
 type Prepared = {
   object: Group;
-  positions: Float32Array;
-  pointCount: number;
-  linePositions: Float32Array;
-  lineColors: Float32Array;
-  segmentCount: number;
-  segCountAt: Int32Array;
+  edges: LineSegments;
 };
 
 const _box = new Box3();
 const _center = new Vector3();
 const _vertex = new Vector3();
 
-function setModelOpacity(object: Object3D, opacity: number) {
+function setModelLook(object: Object3D, opacity: number, xray: number) {
   object.traverse((obj) => {
     const mesh = obj as Mesh;
     if (!mesh.isMesh) return;
     const list = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
     for (const material of list) {
       material.opacity = opacity;
-      material.depthWrite = opacity >= 0.99;
+      material.depthWrite = opacity >= 0.9 && xray < 0.25;
+      if ("color" in material) {
+        const standard = material as MeshStandardMaterial;
+        const base = standard.userData.baseColor as Color | undefined;
+        const baseEmissive = standard.userData.baseEmissive as Color | undefined;
+        if (base) standard.color.copy(base).lerp(XRAY, xray * 0.82);
+        if (baseEmissive && "emissive" in standard) {
+          standard.emissive.copy(baseEmissive).lerp(SCAN_GLOW, xray);
+          standard.emissiveIntensity = xray * 0.4;
+        }
+      }
     }
   });
-}
-
-function writeSeg(
-  linePositions: Float32Array,
-  lineColors: Float32Array,
-  positions: Float32Array,
-  total: { count: number },
-  a: number,
-  b: number,
-) {
-  const cursor = total.count * 6;
-  linePositions[cursor] = positions[a * 3];
-  linePositions[cursor + 1] = positions[a * 3 + 1];
-  linePositions[cursor + 2] = positions[a * 3 + 2];
-  linePositions[cursor + 3] = positions[b * 3];
-  linePositions[cursor + 4] = positions[b * 3 + 1];
-  linePositions[cursor + 5] = positions[b * 3 + 2];
-  const tone = 0.82;
-  const scale = 0.35 + tone * 0.65;
-  const red = (0.9 + tone * 0.06) * scale;
-  const green = (0.29 + tone * 0.38) * scale;
-  const blue = (0.15 - tone * 0.12) * scale;
-  lineColors[cursor] = red;
-  lineColors[cursor + 1] = green;
-  lineColors[cursor + 2] = blue;
-  lineColors[cursor + 3] = red;
-  lineColors[cursor + 4] = green;
-  lineColors[cursor + 5] = blue;
-  total.count = total.count + 1;
 }
 
 function smooth(value: number) {
@@ -255,6 +227,11 @@ function prepare(source: Object3D, src: string) {
             standard.normalScale.set(1.25, 1.25);
           }
         }
+        if ("color" in next) {
+          const standard = next as MeshStandardMaterial;
+          standard.userData.baseColor = standard.color.clone();
+          standard.userData.baseEmissive = standard.emissive.clone();
+        }
         return next;
       });
       node.material = Array.isArray(source) ? cloned : cloned[0];
@@ -280,77 +257,71 @@ function prepare(source: Object3D, src: string) {
     wrapper.rotateY(turn);
     wrapper.updateMatrixWorld(true);
   }
-
-  const coords: number[] = [];
-  wrapper.traverse((obj) => {
-    const mesh = obj as Mesh;
-    if (!mesh.isMesh) return;
-    const position = mesh.geometry.getAttribute("position");
-    if (!position) return;
-    const step = Math.max(1, Math.floor(position.count / 4000));
-    for (let i = 0; i < position.count; i += step) {
-      _vertex.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
-      coords.push(_vertex.x, _vertex.y, _vertex.z);
-    }
-  });
-  const samples = Float32Array.from(coords);
-  const sampleCount = samples.length / 3;
+  const fit = FIT[src as (typeof MODELS)[number]];
+  if (fit) {
+    wrapper.scale.multiplyScalar(fit);
+    wrapper.updateMatrixWorld(true);
+  }
 
   wrapper.updateMatrixWorld(true);
-  _box.setFromObject(wrapper);
-  _box.getCenter(_center);
-  const cx = _center.x;
-  const cy = _center.y;
-  const cz = _center.z;
-  const positions = new Float32Array(POINT_COUNT * 3);
-  for (let ring = 0; ring < RINGS; ring += 1) {
-    const y = -1 + ((ring + 0.5) / RINGS) * 2;
-    const radius = Math.sqrt(Math.max(0, 1 - y * y));
-    for (let step = 0; step < AROUND; step += 1) {
-      const i = ring * AROUND + step;
-      const theta = (step / AROUND) * Math.PI * 2;
-      const dx = Math.cos(theta) * radius;
-      const dy = y;
-      const dz = Math.sin(theta) * radius;
-      let support = -Infinity;
-      for (let s = 0; s < sampleCount; s += 1) {
-        const offset = s * 3;
-        const projection =
-          (samples[offset] - cx) * dx + (samples[offset + 1] - cy) * dy + (samples[offset + 2] - cz) * dz;
-        if (projection > support) support = projection;
+  const inverse = new Matrix4().copy(wrapper.matrixWorld).invert();
+  const pieces: Float32Array[] = [];
+  let total = 0;
+  wrapper.traverse((obj) => {
+    const mesh = obj as Mesh;
+    if (!mesh.isMesh || !mesh.geometry.getAttribute("position")) return;
+    const toWrapper = new Matrix4().copy(inverse).multiply(mesh.matrixWorld);
+    const edges = new EdgesGeometry(mesh.geometry, 12);
+    edges.applyMatrix4(toWrapper);
+    const attr = edges.getAttribute("position");
+    const body = new Float32Array(attr.array as Float32Array);
+    pieces.push(body);
+    total += attr.count;
+    edges.dispose();
+    if (src.endsWith("bulb_updated.glb")) {
+      let edgeTop = -Infinity;
+      for (let i = 1; i < body.length; i += 3) edgeTop = Math.max(edgeTop, body[i]);
+      const crown = new EdgesGeometry(mesh.geometry, 1);
+      crown.applyMatrix4(toWrapper);
+      const cap = crown.getAttribute("position");
+      const extra: number[] = [];
+      for (let i = 0; i < cap.count; i += 2) {
+        const y0 = cap.getY(i);
+        const y1 = cap.getY(i + 1);
+        if (Math.max(y0, y1) <= edgeTop + 0.02) continue;
+        extra.push(cap.getX(i), y0, cap.getZ(i), cap.getX(i + 1), y1, cap.getZ(i + 1));
       }
-      const reach = (Number.isFinite(support) ? support : 1) + SCAN_GAP;
-      positions[i * 3] = cx + dx * reach;
-      positions[i * 3 + 1] = cy + dy * reach;
-      positions[i * 3 + 2] = cz + dz * reach;
+      if (extra.length) {
+        pieces.push(new Float32Array(extra));
+        total += extra.length / 3;
+      }
+      crown.dispose();
     }
+  });
+  const positions = new Float32Array(total * 3);
+  let cursor = 0;
+  for (const piece of pieces) {
+    positions.set(piece, cursor);
+    cursor += piece.length;
   }
-
-  const pointCount = POINT_COUNT;
-  const linePositions = new Float32Array(LINE_FLOATS);
-  const lineColors = new Float32Array(LINE_FLOATS);
-  const segCountAt = new Int32Array(pointCount + 1);
-  const segmentTotal = { count: 0 };
-  for (let ring = 0; ring < RINGS; ring += 1) {
-    for (let step = 0; step < AROUND; step += 1) {
-      const i = ring * AROUND + step;
-      if (step > 0) writeSeg(linePositions, lineColors, positions, segmentTotal, i, i - 1);
-      if (step === AROUND - 1) writeSeg(linePositions, lineColors, positions, segmentTotal, i, ring * AROUND);
-      if (ring > 0) writeSeg(linePositions, lineColors, positions, segmentTotal, i, i - AROUND);
-      segCountAt[i + 1] = segmentTotal.count;
-    }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new BufferAttribute(positions, 3));
+  let minY = Infinity;
+  let maxY = -Infinity;
+  for (let i = 1; i < positions.length; i += 3) {
+    minY = Math.min(minY, positions[i]);
+    maxY = Math.max(maxY, positions[i]);
   }
+  const span = Math.max(0.0001, maxY - minY);
+  const height = new Float32Array(Math.max(total, 1));
+  for (let i = 0; i < total; i += 1) height[i] = (positions[i * 3 + 1] - minY) / span;
+  geometry.setAttribute("aHeight", new BufferAttribute(height, 1));
+  const lines = new LineSegments(geometry, new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  lines.frustumCulled = false;
+  lines.renderOrder = 2;
+  wrapper.add(lines);
 
-  const prepared: Prepared = {
-    object: wrapper,
-    positions,
-    pointCount,
-    linePositions,
-    lineColors,
-    segmentCount: segmentTotal.count,
-    segCountAt,
-  };
-  return prepared;
+  return { object: wrapper, edges: lines };
 }
 
 function Studio() {
@@ -383,171 +354,210 @@ function Studio() {
 function Pack() {
   const gltfs = useGLTF([...MODELS]);
   const models = useMemo(() => gltfs.map((gltf, index) => prepare(gltf.scene, MODELS[index])), [gltfs]);
-  const buffers = useMemo(() => {
-    const pointGeom = new BufferGeometry();
-    const lineGeom = new BufferGeometry();
-    pointGeom.setAttribute("position", new BufferAttribute(new Float32Array(POINT_COUNT * 3), 3).setUsage(DynamicDrawUsage));
-    const seeds = new Float32Array(POINT_COUNT);
-    for (let i = 0; i < POINT_COUNT; i += 1) seeds[i] = Math.random();
-    pointGeom.setAttribute("seed", new BufferAttribute(seeds, 1));
-    lineGeom.setAttribute("position", new BufferAttribute(new Float32Array(LINE_FLOATS), 3).setUsage(DynamicDrawUsage));
-    lineGeom.setAttribute("color", new BufferAttribute(new Float32Array(LINE_FLOATS), 3).setUsage(DynamicDrawUsage));
-    pointGeom.setDrawRange(0, 0);
-    lineGeom.setDrawRange(0, 0);
-    return { pointGeom, lineGeom };
-  }, []);
-  const group = useRef<Group>(null);
-  const shell = useRef<Group>(null);
-  const pointMat = useMemo(
+  const scanMat = useMemo(
     () =>
       new ShaderMaterial({
         transparent: true,
         depthTest: true,
         depthWrite: false,
         toneMapped: false,
+        blending: AdditiveBlending,
+        polygonOffset: true,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
         uniforms: {
-          uTime: { value: 0 },
+          uScan: { value: 0 },
           uOpacity: { value: 0 },
-          uSize: { value: 2.6 },
         },
         vertexShader: `
-          attribute float seed;
-          uniform float uTime;
-          uniform float uSize;
-          varying float vSpark;
+          attribute float aHeight;
+          varying float vHeight;
           void main() {
-            float phase = fract(seed * 17.0);
-            float rate = 0.55 + fract(seed * 7.13) * 0.9;
-            float wave = fract(uTime * rate + phase);
-            float spark = step(0.7, fract(seed * 3.1)) * smoothstep(0.0, 0.02, wave) * (1.0 - smoothstep(0.03, 0.1, wave));
-            vSpark = spark;
+            vHeight = aHeight;
             gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-            gl_PointSize = uSize * (1.0 + spark * 2.6);
           }
         `,
         fragmentShader: `
-          varying float vSpark;
+          varying float vHeight;
+          uniform float uScan;
           uniform float uOpacity;
           void main() {
-            vec3 base = vec3(0.969, 0.957, 0.937);
-            vec3 hot = vec3(1.0, 0.9, 0.55);
-            gl_FragColor = vec4(mix(base, hot, vSpark), uOpacity * (0.82 + vSpark));
+            float frontier = 1.0 - uScan;
+            float lit = smoothstep(frontier - 0.012, frontier + 0.04, vHeight);
+            float band = smoothstep(0.07, 0.0, abs(vHeight - frontier));
+            if (lit + band < 0.02) discard;
+            vec3 body = vec3(0.28, 0.72, 1.0);
+            vec3 hot = vec3(0.82, 0.96, 1.0);
+            gl_FragColor = vec4(mix(body, hot, band), uOpacity * clamp(lit * 0.78 + band, 0.0, 1.0));
           }
         `,
       }),
     [],
   );
-  const linesMat = useRef<LineBasicMaterial>(null);
+  const glowMat = useMemo(
+    () =>
+      new ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        depthTest: false,
+        toneMapped: false,
+        blending: AdditiveBlending,
+        uniforms: { uScan: { value: 0 }, uLive: { value: 0 }, uTime: { value: 0 } },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          varying vec2 vUv;
+          uniform float uScan;
+          uniform float uLive;
+          uniform float uTime;
+          void main() {
+            float x = vUv.x - 0.5;
+            float y = vUv.y;
+            float mask = exp(-x * x * 2.6) * smoothstep(0.0, 0.28, y) * smoothstep(1.0, 0.55, y);
+            float columns = smoothstep(0.5, 0.18, abs(fract(vUv.x * 4.0 - uTime * 0.03) - 0.5));
+            float frontier = 1.0 - uScan;
+            float band = smoothstep(0.28, 0.0, abs(y - frontier));
+            float passed = smoothstep(frontier - 0.04, frontier + 0.34, y);
+            float sweep = (band * 0.42 + passed * 0.08) * uLive;
+            vec3 color = mix(vec3(0.14, 0.36, 0.78), vec3(0.55, 0.82, 1.0), clamp(band * 0.55, 0.0, 1.0));
+            float alpha = mask * (columns * (0.03 + uLive * 0.08) + sweep);
+            gl_FragColor = vec4(color, alpha);
+          }
+        `,
+      }),
+    [],
+  );
+  const station = useRef<Group>(null);
+  const rig = useRef<Group>(null);
+  const group = useRef<Group>(null);
+  const backLight = useRef<PointLight>(null);
   const shown = useRef(-1);
   const started = useRef(-1);
 
   useEffect(() => {
     return () => {
-      buffers.pointGeom.dispose();
-      buffers.lineGeom.dispose();
-      pointMat.dispose();
+      scanMat.dispose();
+      glowMat.dispose();
+      for (const model of models) model.edges.geometry.dispose();
     };
-  }, [buffers]);
+  }, [glowMat, models, scanMat]);
 
   useLayoutEffect(() => {
-    for (const model of models) setModelOpacity(model.object, 0);
-  }, [models]);
+    for (const model of models) {
+      setModelLook(model.object, 0, 0);
+      const previous = model.edges.material;
+      model.edges.material = scanMat;
+      if (previous !== scanMat && !Array.isArray(previous)) previous.dispose();
+    }
+  }, [models, scanMat]);
 
   useFrame((state, delta) => {
     if (started.current < 0) started.current = state.clock.elapsedTime;
     const time = state.clock.elapsedTime - started.current;
-    const period = SLIDE + DRAW + HOLD + FADE + SLIDE;
+    const period = ENTER + SETTLE + SCAN + READ + RESTORE + HOLD + EXIT;
     const phase = time % period;
     const index = Math.floor(time / period) % models.length;
-    const drawStart = SLIDE;
-    const drawEnd = drawStart + DRAW;
-    const fadeStart = drawEnd + HOLD;
-    const exitStart = fadeStart + FADE;
-    let wrap = 0;
-    let scan = 0;
-    if (phase >= drawStart && phase < drawEnd) {
-      wrap = smooth((phase - drawStart) / DRAW);
-      scan = 1;
-    } else if (phase >= drawEnd && phase < fadeStart) {
-      wrap = 1;
-      scan = 1;
-    } else if (phase >= fadeStart && phase < exitStart) {
-      wrap = 1;
-      scan = 1 - smooth((phase - fadeStart) / FADE);
-    }
-    const span = state.viewport.width * 0.55 + 1.6;
-    let slide = 0;
+    const scanStart = ENTER + SETTLE;
+    const scanEnd = scanStart + SCAN;
+    const readEnd = scanEnd + READ;
+    const restoreEnd = readEnd + RESTORE;
+    const holdEnd = restoreEnd + HOLD;
+
+    let reveal = 0;
+    let wire = 0;
+    let xray = 0;
     let modelOpacity = 1;
-    if (phase < SLIDE) {
-      const travel = smooth(phase / SLIDE);
-      slide = (1 - travel) * span;
-      modelOpacity = travel;
-    } else if (phase >= exitStart) {
-      const travel = smooth((phase - exitStart) / SLIDE);
-      slide = -travel * span;
-      modelOpacity = 1 - travel;
+    let slide = 0;
+    if (phase < ENTER) {
+      slide = (1 - smooth(phase / ENTER)) * state.viewport.width * 0.16;
+      modelOpacity = smooth(Math.min(1, phase / 0.16));
+    } else if (phase < scanEnd) {
+      const t = (phase - scanStart) / SCAN;
+      xray = smooth(Math.min(1, t / 0.16));
+      modelOpacity = 1 - xray * 0.8;
+      wire = smooth(Math.min(1, t / 0.1));
+      reveal = t;
+    } else if (phase < readEnd) {
+      xray = 1;
+      modelOpacity = 0.2;
+      wire = 1;
+      reveal = 1;
+    } else if (phase < restoreEnd) {
+      const t = (phase - readEnd) / RESTORE;
+      const back = smooth(t);
+      xray = 1 - back;
+      modelOpacity = 0.2 + back * 0.8;
+      wire = 1 - smooth(Math.max(0, (t - 0.15) / 0.85));
+      reveal = 1;
+    } else if (phase >= holdEnd) {
+      const t = (phase - holdEnd) / EXIT;
+      slide = -smooth(t) * state.viewport.width * 0.16;
+      modelOpacity = 1 - smooth(Math.min(1, t / 0.55));
     }
 
+    const restX = state.size.width >= 1024 ? state.viewport.width * 0.28 : 0;
+    if (station.current) {
+      station.current.position.x = restX;
+      station.current.position.y = 0.26;
+    }
+    if (rig.current) {
+      rig.current.position.x = restX + slide;
+      rig.current.position.y = 0.26;
+    }
     if (group.current) {
-      const travel = phase < SLIDE ? smooth(phase / SLIDE) : 1;
-      const sway = phase < SLIDE ? 0 : Math.sin((phase - SLIDE) * 0.45) * 0.08;
-      const targetY = FACE + (1 - travel) * 0.22 + sway + state.pointer.x * 0.28;
-      const targetX = 0.32 - state.pointer.y * 0.18;
-      group.current.rotation.y += (targetY - group.current.rotation.y) * Math.min(1, delta * 4);
-      group.current.rotation.x += (targetX - group.current.rotation.x) * Math.min(1, delta * 3);
-      const restX = state.size.width >= 1024 ? state.viewport.width * 0.18 : 0;
-      group.current.position.x = restX + slide;
-      group.current.position.y = 0.44 + Math.sin(time * 0.55) * 0.05;
+      const targetY = FACE + state.pointer.x * 0.08;
+      const targetX = PITCH - state.pointer.y * 0.05;
+      if (phase < 0.05) {
+        group.current.rotation.y = FACE;
+        group.current.rotation.x = PITCH;
+      } else {
+        group.current.rotation.y += (targetY - group.current.rotation.y) * Math.min(1, delta * 2.4);
+        group.current.rotation.x += (targetX - group.current.rotation.x) * Math.min(1, delta * 2.4);
+      }
+      const popped = phase < 0.18 ? 0.96 + 0.04 * smooth(phase / 0.18) : 1;
+      group.current.scale.setScalar(1.05 * popped);
     }
 
     models.forEach((model, modelIndex) => {
       const active = modelIndex === index;
       model.object.visible = active;
-      if (active) setModelOpacity(model.object, modelOpacity);
+      if (active) setModelLook(model.object, modelOpacity, xray);
     });
 
-    if (shown.current !== index) {
-      shown.current = index;
-      const model = models[index];
-      const pointAttr = buffers.pointGeom.getAttribute("position") as BufferAttribute;
-      const lineAttr = buffers.lineGeom.getAttribute("position") as BufferAttribute;
-      const colorAttr = buffers.lineGeom.getAttribute("color") as BufferAttribute;
-      (pointAttr.array as Float32Array).fill(0);
-      (lineAttr.array as Float32Array).fill(0);
-      (colorAttr.array as Float32Array).fill(0);
-      (pointAttr.array as Float32Array).set(model.positions);
-      (lineAttr.array as Float32Array).set(model.linePositions.subarray(0, Math.min(model.linePositions.length, LINE_FLOATS)));
-      (colorAttr.array as Float32Array).set(model.lineColors.subarray(0, Math.min(model.lineColors.length, LINE_FLOATS)));
-      pointAttr.needsUpdate = true;
-      lineAttr.needsUpdate = true;
-      colorAttr.needsUpdate = true;
-    }
-
-    const model = models[index];
-    const shownPoints = Math.floor(wrap * model.pointCount);
-    buffers.pointGeom.setDrawRange(0, shownPoints);
-    buffers.lineGeom.setDrawRange(0, model.segCountAt[shownPoints] * 2);
-    const breath = Math.sin(time * 2.35) * 0.72 + Math.sin(time * 1.1) * 0.28;
-    const glow = 0.5 + breath * 0.5;
-    if (shell.current) shell.current.scale.setScalar(1 + breath * 0.034 * scan);
-    pointMat.uniforms.uTime.value = time;
-    pointMat.uniforms.uOpacity.value = scan * (0.62 + glow * 0.38);
-    pointMat.uniforms.uSize.value = 2.35 + glow * 0.7;
-    if (linesMat.current) linesMat.current.opacity = scan * (0.55 + glow * 0.45);
+    if (shown.current !== index) shown.current = index;
+    let live = 0;
+    if (phase >= scanStart && phase < scanEnd) live = smooth(Math.min(1, (phase - scanStart) / 0.18));
+    else if (phase < readEnd) live = 1;
+    else if (phase < restoreEnd) live = 1 - smooth((phase - readEnd) / RESTORE);
+    scanMat.uniforms.uScan.value = reveal;
+    scanMat.uniforms.uOpacity.value = wire;
+    glowMat.uniforms.uScan.value = reveal;
+    glowMat.uniforms.uLive.value = live;
+    glowMat.uniforms.uTime.value = time;
+    if (backLight.current) backLight.current.intensity = 0.22 + live * 1.6;
   });
 
   return (
-    <group ref={group} scale={1.05} rotation={[0.32, FACE + 0.22, 0]}>
-      {models.map((model, index) => (
-        <primitive key={MODELS[index]} object={model.object} />
-      ))}
-      <group ref={shell}>
-        <points geometry={buffers.pointGeom} material={pointMat} frustumCulled={false} renderOrder={2} />
-        <lineSegments geometry={buffers.lineGeom} frustumCulled={false} renderOrder={2}>
-          <lineBasicMaterial ref={linesMat} vertexColors transparent opacity={0} blending={AdditiveBlending} depthTest depthWrite={false} toneMapped={false} />
-        </lineSegments>
+    <>
+      <group ref={station} position={[0, 0.26, 0]}>
+        <mesh material={glowMat} position={[0, 0.02, -0.85]}>
+          <planeGeometry args={[2.15, 2.7]} />
+        </mesh>
+        <pointLight ref={backLight} position={[0, 0.2, -1.25]} color="#8fd4ff" intensity={0.35} distance={8} decay={2} />
       </group>
-    </group>
+      <group ref={rig} position={[0, 0.26, 0]}>
+        <group ref={group} scale={1.05} rotation={[PITCH, FACE, 0]}>
+          {models.map((model, index) => (
+            <primitive key={MODELS[index]} object={model.object} />
+          ))}
+        </group>
+      </group>
+    </>
   );
 }
 
@@ -558,19 +568,27 @@ MODELS.forEach((src) => {
 function HeroSpot() {
   const light = useRef<SpotLight>(null);
   const scene = useThree((state) => state.scene);
+  const size = useThree((state) => state.size);
+  const viewport = useThree((state) => state.viewport);
   useLayoutEffect(() => {
     const spot = light.current;
     if (!spot) return;
-    spot.target.position.set(1.15, 0.35, 0);
     scene.add(spot.target);
     return () => {
       scene.remove(spot.target);
     };
   }, [scene]);
+  useFrame(() => {
+    const spot = light.current;
+    if (!spot) return;
+    const restX = size.width >= 1024 ? viewport.width * 0.28 : 0;
+    spot.target.position.set(restX, 0.17, 0);
+    spot.position.set(restX + 1.3, 1.8, 3.5);
+  });
   return (
     <spotLight
       ref={light}
-      position={[2.6, 3.8, 3.4]}
+      position={[2.4, 1.8, 3.5]}
       angle={0.62}
       penumbra={1}
       intensity={18}
@@ -583,15 +601,30 @@ function HeroSpot() {
 
 export default function HeroScene() {
   return (
-    <Canvas camera={{ position: [4.35, 2.31, 4.97], fov: 46 }} dpr={[1, 1.6]} gl={{ alpha: true, antialias: true }}>
+    <Canvas camera={{ position: [4.81, 0.77, 5.89], fov: 42 }} dpr={[1, 1.6]} gl={{ alpha: true, antialias: false }}>
       <Suspense fallback={null}>
+        <FrameCamera />
         <Studio />
         <ambientLight intensity={0.46} />
-        <directionalLight position={[3.5, 4.5, 3]} intensity={0.9} color="#f7f4ef" />
-        <directionalLight position={[-3, -1.5, -2]} intensity={0.18} color="#e54926" />
+        <directionalLight position={[3.2, 2.4, 3.2]} intensity={0.9} color="#f7f4ef" />
+        <directionalLight position={[-3, 0.4, -2]} intensity={0.16} color="#e54926" />
         <HeroSpot />
         <Pack />
+        <EffectComposer enableNormalPass={false} multisampling={0}>
+          <Bloom mipmapBlur luminanceThreshold={0.42} luminanceSmoothing={0.22} intensity={0.58} radius={0.52} />
+          <Noise blendFunction={BlendFunction.SOFT_LIGHT} opacity={0.28} />
+          <Vignette eskil={false} offset={0.28} darkness={0.36} />
+        </EffectComposer>
       </Suspense>
     </Canvas>
   );
+}
+
+function FrameCamera() {
+  const camera = useThree((state) => state.camera);
+  useLayoutEffect(() => {
+    camera.position.set(4.81, 0.77, 5.89);
+    camera.lookAt(0.85, 0.2, 0);
+  }, [camera]);
+  return null;
 }

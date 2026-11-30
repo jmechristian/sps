@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BrandMapSection } from "@/components/BrandMapSection";
 import { HeroVisual } from "@/components/HeroVisual";
+import { LogoRibbon } from "@/components/LogoRibbon";
 import { People } from "@/components/People";
 import { PhotoSlot, publicImage } from "@/components/PhotoSlot";
 import { ProblemCycle } from "@/components/ProblemCycle";
@@ -9,6 +10,7 @@ import { getEventContent } from "@/lib/appsync";
 import { getBrandMap } from "@/lib/brand-map";
 import { audiences, differentiators, pillars, venueShots } from "@/lib/content";
 import { EVENT } from "@/lib/event";
+import { ribbonLogos } from "@/lib/ribbon";
 import { buttonClass, ghostButtonClass } from "@/lib/styles";
 
 const eventLd = {
@@ -55,7 +57,7 @@ export default async function HomePage() {
           <div className="absolute inset-0">
             <HeroVisual />
           </div>
-          <div className="relative z-10 mx-auto max-w-[82rem] px-5 pt-14 pb-8 lg:pt-20 lg:pb-12">
+          <div className="relative z-10 mx-auto max-w-[82rem] px-5 pt-14 pb-4 lg:pt-20 lg:pb-8">
             <div className="flex min-h-[420px] items-center lg:min-h-[560px]">
               <div className="w-full lg:w-[calc((100%-1.5rem)*1.55/2.55)]">
                 <p className="font-display text-base font-semibold uppercase tracking-[0.14em] text-cream">
@@ -88,9 +90,10 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+        <LogoRibbon logos={ribbonLogos} />
       </div>
 
-      <section className="relative z-10 mx-auto w-full max-w-[82rem] px-5 pt-10 pb-16 lg:pb-20">
+      <section className="relative z-10 mx-auto w-full max-w-[82rem] px-5 pt-12 pb-16 lg:pt-24 lg:pb-20">
         <div className="rounded-3xl bg-[#e8e6e2] px-8 py-10 shadow-[0_30px_70px_-36px_rgba(7,30,54,0.45)] sm:px-12 sm:py-12">
           <Reveal>
             <div className="max-w-2xl">
