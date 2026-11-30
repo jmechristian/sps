@@ -265,7 +265,7 @@ export function RegistrationEmail({
               <Column style={{ width: "50%", verticalAlign: "top", paddingLeft: "12px" }}>
                 <Text style={{ fontSize: "16px", fontWeight: 700, color: DARK, margin: "0 0 10px", ...font }}>The Summit</Text>
                 <Text style={{ fontSize: "13px", color: MUTED, margin: "0 0 16px", lineHeight: "1.6", ...font }}>
-                  April 19 is the cocktail reception and hands-on packaging tours. April 20 is the working summit. Seating for this inaugural event is limited. All times are Eastern.
+                  April 19 is the cocktail reception. April 20 is the one-day summit at the Madren Conference Center at Clemson University. All times are Eastern.
                 </Text>
                 <Button href={dashboardUrl} style={{ backgroundColor: NAVY, color: "#ffffff", padding: "10px 22px", borderRadius: "6px", fontSize: "13px", fontWeight: 700, textDecoration: "none", ...font }}>
                   View Dashboard
@@ -282,7 +282,7 @@ export function RegistrationEmail({
               <Link href={`mailto:${EVENT.email}`} style={{ color: NAVY, textDecoration: "underline" }}>
                 {EVENT.email}
               </Link>{" "}
-              so we can keep the room count accurate. Seating for the inaugural summit is limited.
+              so we can keep the room count accurate.
             </Text>
           </Section>
 

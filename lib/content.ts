@@ -119,7 +119,7 @@ export const faqs: FaqItem[] = [
     category: "Registration",
     question: "Is registration open, and what does it cost?",
     answer:
-      "Registration is not open yet, and pricing has not been announced. Seating for this inaugural event is limited. The registration form on this site is a preview of the steps. It does not submit.",
+      "Registration is not open yet, and pricing has not been announced. The registration form on this site is a preview of the steps. It does not submit.",
   },
   {
     id: "included",
@@ -177,7 +177,7 @@ export const previewSessions = [
     id: "preview-reception",
     title: "Cocktail reception",
     description:
-      "The inaugural evening. Session times and the run of show are still being set.",
+      "The evening before the one-day summit. Session times and the run of show are still being set.",
     date: "2027-04-19",
     startTime: null,
     endTime: null,

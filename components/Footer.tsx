@@ -42,7 +42,7 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-6xl px-5 py-4 font-display text-[0.7rem] uppercase tracking-[0.16em] text-cream/50">
-          The Packaging School · Limited seating for the inaugural event
+          The Packaging School
         </p>
       </div>
     </footer>

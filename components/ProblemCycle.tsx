@@ -25,7 +25,7 @@ export function ProblemCycle({ steps }: { steps: ProblemStep[] }) {
   }, [steps.length, ROTATE_MS]);
 
   return (
-    <div className="rounded-3xl bg-[#e8e6e2] px-8 py-10 shadow-[0_30px_70px_-36px_rgba(7,30,54,0.45)] sm:px-12 sm:py-12">
+    <div>
       <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
           <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-orange">From the Packaging School team</p>

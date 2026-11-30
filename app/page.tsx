@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { BrandMapSection } from "@/components/BrandMapSection";
 import { HeroVisual } from "@/components/HeroVisual";
-import { LogoRibbon } from "@/components/LogoRibbon";
 import { People } from "@/components/People";
 import { PhotoSlot, publicImage } from "@/components/PhotoSlot";
 import { ProblemCycle } from "@/components/ProblemCycle";
@@ -10,7 +9,6 @@ import { getEventContent } from "@/lib/appsync";
 import { getBrandMap } from "@/lib/brand-map";
 import { audiences, differentiators, pillars, venueShots } from "@/lib/content";
 import { EVENT } from "@/lib/event";
-import { ribbonLogos } from "@/lib/ribbon";
 import { buttonClass, ghostButtonClass } from "@/lib/styles";
 
 const eventLd = {
@@ -57,11 +55,11 @@ export default async function HomePage() {
           <div className="absolute inset-0">
             <HeroVisual />
           </div>
-          <div className="relative z-10 mx-auto max-w-[82rem] px-5 pt-10 pb-4 lg:pt-14 lg:pb-2">
+          <div className="relative z-10 mx-auto max-w-[82rem] px-5 pt-14 pb-8 lg:pt-20 lg:pb-12">
             <div className="flex min-h-[420px] items-center lg:min-h-[560px]">
               <div className="w-full lg:w-[calc((100%-1.5rem)*1.55/2.55)]">
-                <p className="font-display text-sm font-semibold uppercase tracking-[0.22em] text-gold">
-                  {EVENT.dates} · {EVENT.venue}
+                <p className="font-display text-base font-semibold uppercase tracking-[0.14em] text-cream">
+                  {EVENT.venue} <span className="text-gold">|</span> {EVENT.campus}
                 </p>
                 <h1 className="mt-3 font-display text-5xl font-semibold leading-[0.88] tracking-[-0.03em] sm:text-[3.5rem] lg:text-[4rem]">
                   Local packaging.
@@ -70,6 +68,10 @@ export default async function HomePage() {
                 </h1>
                 <p className="mt-6 max-w-xl text-2xl leading-snug text-cream/80">
                   Connect southeastern companies with southeastern packaging providers in the most innovative packaging space.
+                </p>
+                <p className="mt-6 font-display text-sm font-semibold uppercase tracking-[0.22em] text-gold">
+                  April 19 · Cocktail reception
+                  <span className="mt-2 block">April 20 · One-day summit</span>
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Link href="/register" className={buttonClass.replace("text-sm", "text-base")}>
@@ -82,24 +84,44 @@ export default async function HomePage() {
                     Sponsor
                   </Link>
                 </div>
-                <p className="mt-6 font-display text-sm font-semibold uppercase tracking-[0.16em] text-cream/80">
-                  Limited seating · Inaugural event
-                </p>
               </div>
             </div>
           </div>
         </section>
-        <LogoRibbon logos={ribbonLogos} />
       </div>
 
-      <section className="relative z-10 mx-auto w-full max-w-[82rem] pt-24 pb-10">
-        <ProblemCycle
-          steps={differentiators.map((item) => ({
-            title: item.title,
-            body: item.body,
-            image: publicImage("problem", item.image),
-          }))}
-        />
+      <section className="relative z-10 mx-auto w-full max-w-[82rem] px-5 pt-10 pb-16 lg:pb-20">
+        <div className="rounded-3xl bg-[#e8e6e2] px-8 py-10 shadow-[0_30px_70px_-36px_rgba(7,30,54,0.45)] sm:px-12 sm:py-12">
+          <Reveal>
+            <div className="max-w-2xl">
+              <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-orange">The place</p>
+              <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight text-deep">Madren Conference Center at Clemson University.</h2>
+              <p className="mt-4 leading-snug text-deep/75">
+                {EVENT.address}, {EVENT.city}. April 19 is the cocktail reception. April 20 is the one-day summit. The James F. Martin Inn is on site.
+              </p>
+              <Link href="/travel" className={`${buttonClass} mt-6`}>
+                Travel details
+              </Link>
+            </div>
+          </Reveal>
+          <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            {venueShots.map((shot) => (
+              <PhotoSlot key={shot.image} file={shot.image} label={shot.label} caption={shot.caption} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="relative z-10 bg-[#e8e6e2]">
+        <div className="mx-auto w-full max-w-[82rem] px-5 py-16 sm:px-8 sm:py-20">
+          <ProblemCycle
+            steps={differentiators.map((item) => ({
+              title: item.title,
+              body: item.body,
+              image: publicImage("problem", item.image),
+            }))}
+          />
+        </div>
       </section>
 
       <section className="relative z-10 bg-navy text-cream">
@@ -136,28 +158,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-24">
-        <Reveal>
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-orange">Two days</p>
-          <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight">Reception, then the working day.</h2>
-        </Reveal>
-        <div className="mt-8 grid overflow-hidden rounded-3xl md:grid-cols-2">
-          <article className="bg-deep p-8 text-cream">
-            <p className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-gold">April 19, 2027</p>
-            <h3 className="mt-3 font-display text-4xl font-semibold tracking-tight">Cocktail reception</h3>
-            <p className="mt-3 text-cream/75">The first evening. Limited seating for the inaugural event.</p>
-          </article>
-          <article className="bg-orange p-8 text-white">
-            <p className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-white/80">April 20, 2027</p>
-            <h3 className="mt-3 font-display text-4xl font-semibold tracking-tight">One-day summit</h3>
-            <p className="mt-3 text-white/85">Sessions and hands-on Packaging Labs at Madren Conference Center.</p>
-          </article>
-        </div>
-        <Link href="/agenda" className="mt-6 inline-flex font-display text-sm font-semibold tracking-wide text-navy underline decoration-orange decoration-2 underline-offset-4">
-          See the agenda
-        </Link>
-      </section>
-
       <People speakers={speakers} sponsors={sponsors} />
 
       <section className="bg-navy text-cream">
@@ -181,25 +181,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-16">
-        <Reveal>
-          <div className="max-w-2xl">
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-orange">The place</p>
-            <h2 className="mt-3 font-display text-4xl font-semibold tracking-tight">Madren Conference Center at Clemson University.</h2>
-            <p className="mt-4 leading-snug text-deep/75">
-              {EVENT.address}, {EVENT.city}. The James F. Martin Inn is on site. A hotel block has not been announced yet.
-            </p>
-            <Link href="/travel" className={`${buttonClass} mt-6`}>
-              Travel details
-            </Link>
-          </div>
-        </Reveal>
-        <div className="mt-10 grid gap-4 sm:grid-cols-3">
-          {venueShots.map((shot) => (
-            <PhotoSlot key={shot.image} file={shot.image} label={shot.label} caption={shot.caption} />
-          ))}
-        </div>
-      </section>
     </>
   );
 }
