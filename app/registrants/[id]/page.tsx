@@ -123,7 +123,7 @@ async function RegistrantDashboard({ params }: { params: Promise<{ id: string }>
                 </p>
                 {registrant.discountCode && (
                   <p>
-                    <span className="font-semibold">Discount code:</span> {registrant.discountCode}
+                    <span className="font-semibold">Voucher code:</span> {registrant.discountCode}
                   </p>
                 )}
                 {registrant.paymentConfirmation && (

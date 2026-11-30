@@ -84,7 +84,7 @@ function emailText(input: RegistrationInput, id: string, origin: string) {
     `${input.firstName}, your registration for the ${EVENT.name} has been received and is pending.`,
     `View your dashboard: ${dashboardUrl}`,
     `${registrationLabel(input.attendeeType)}: ${money(TICKET_PRICE)}`,
-    input.coupon ? `Discount (${input.coupon}): -${money(TICKET_PRICE)}` : "",
+    input.coupon ? `Voucher (${input.coupon}): -${money(TICKET_PRICE)}` : "",
     `Paid: ${money(total)}`,
     `${EVENT.dates} · ${EVENT.venue}, ${EVENT.address}, ${EVENT.city}`,
   ]

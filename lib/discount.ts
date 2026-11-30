@@ -34,10 +34,10 @@ type DiscountMatch = { id: string; code: string; limit: number | null; used: num
 
 async function findDiscountCode(raw: string): Promise<{ ok: true; match: DiscountMatch } | { ok: false; error: string }> {
   const normalized = normalizeDiscountCode(raw);
-  if (!normalized) return { ok: false, error: "Please enter a discount code" };
+  if (!normalized) return { ok: false, error: "Please enter a voucher code" };
 
   const api = appsyncClient();
-  if (!api) return { ok: false, error: "Discount codes are unavailable right now." };
+  if (!api) return { ok: false, error: "Voucher codes are unavailable right now." };
 
   let nextToken: string | null = null;
   try {
@@ -59,7 +59,7 @@ async function findDiscountCode(raw: string): Promise<{ ok: true; match: Discoun
       nextToken = page?.nextToken || null;
     } while (nextToken);
 
-    return { ok: false, error: "Invalid discount code" };
+    return { ok: false, error: "Invalid voucher code" };
   } catch (error) {
     console.error("SPS discount code lookup failed", error);
     return { ok: false, error: "Could not check that code. Try again." };
@@ -95,7 +95,7 @@ export async function consumeDiscountCode(raw: string) {
   const found = await findDiscountCode(raw);
   if (!found.ok) return found;
   const api = appsyncClient();
-  if (!api) return { ok: false as const, error: "Discount codes are unavailable right now." };
+  if (!api) return { ok: false as const, error: "Voucher codes are unavailable right now." };
 
   const latest = (await api.graphql({
     query: CODE_READ,
@@ -103,7 +103,7 @@ export async function consumeDiscountCode(raw: string) {
     authMode: "apiKey",
   })) as { data?: { getAPSCode?: { id: string; used?: number | null; limit?: number | null } | null } };
   const code = latest.data?.getAPSCode;
-  if (!code?.id) return { ok: false as const, error: "Invalid discount code" };
+  if (!code?.id) return { ok: false as const, error: "Invalid voucher code" };
   const used = code.used || 0;
   if (code.limit != null && used + 1 > code.limit) {
     return { ok: false as const, error: `This code has reached its usage limit (${used}/${code.limit} used)` };

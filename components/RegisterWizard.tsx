@@ -14,7 +14,7 @@ const attendeeTypes = [
   {
     id: "brand",
     label: "Brand owners / packaging engineers / procurement",
-    limit: "Up to 3 registrations per company.",
+    limit: "",
   },
   {
     id: "provider",
@@ -28,9 +28,12 @@ const attendeeTypes = [
   },
 ] as const;
 
+const brandPrompt = "Describe your current packaging challenge and what you are looking to accomplish at this event";
+const solutionPrompt = "Describe your leading solution(s) and the types of packaging or services you offer";
+
 type AttendeeType = (typeof attendeeTypes)[number]["id"];
 
-const otherInterest = "Other";
+const otherInterest = "Other (describe)";
 
 const interests = [
   "Paper and corrugated",
@@ -38,17 +41,17 @@ const interests = [
   "Metals (e.g. aluminum and steel cans, foil, and metal drums)",
   "Glass (e.g. bottles, jars)",
   "Wood (e.g. pallets, crates)",
-  "Technology solution",
+  "Order assembly and fulfillment",
   "3rd party logistics",
   "Co-packaging / co-manufacturing",
   "Small-batch production / pilot plants",
   "Reusable packaging",
   "Protective packaging and dunnage",
   "Returnable packaging and tracking",
-  "Bio-based material",
-  "Testing",
+  "Bio-based materials",
+  "Product and package testing",
   "Medical packaging",
-  "Package design prototyping",
+  "Package design and/or prototyping",
   "Package printing and decoration",
   otherInterest,
 ];
@@ -142,12 +145,10 @@ export function RegisterWizard() {
       if (!form.phone.trim()) next.phone = "Phone number is required.";
       if (!form.company.trim()) next.company = "Company name is required.";
       if (!form.jobTitle.trim()) next.jobTitle = "Job title is required.";
-      if (form.attendeeType === "brand" && !form.challenge.trim()) next.challenge = "Describe the packaging challenge you are bringing.";
-      if (form.attendeeType === "provider") {
-        if (!form.solution.trim()) next.solution = "Describe the solution you are bringing.";
-        if (!form.opportunity.trim()) next.opportunity = "Describe the packaging challenge or buying opportunity.";
+      if (form.attendeeType === "brand" && !form.challenge.trim()) next.challenge = "Describe your current packaging challenge and what you are looking to accomplish at this event.";
+      if ((form.attendeeType === "provider" || form.attendeeType === "sponsor") && !form.solution.trim()) {
+        next.solution = "Describe your leading solutions and the types of packaging or services you offer.";
       }
-      if (form.attendeeType === "sponsor" && !form.solution.trim()) next.solution = "Describe the solution you are bringing.";
     }
     if (index === 1 && form.interests.includes(otherInterest) && !form.otherInterest.trim()) {
       next.otherInterest = "Describe the other interest.";
@@ -175,7 +176,7 @@ export function RegisterWizard() {
   async function applyDiscount() {
     if (checkedOut) return;
     if (!form.coupon.trim()) {
-      setErrors((current) => ({ ...current, coupon: "Please enter a discount code" }));
+      setErrors((current) => ({ ...current, coupon: "Please enter a voucher code" }));
       setDiscountApplied(false);
       return;
     }
@@ -189,7 +190,7 @@ export function RegisterWizard() {
       const data = (await response.json()) as { error?: string };
       if (!response.ok) {
         setDiscountApplied(false);
-        setErrors((current) => ({ ...current, coupon: data.error || "Invalid discount code" }));
+        setErrors((current) => ({ ...current, coupon: data.error || "Invalid voucher code" }));
         return;
       }
       setDiscountApplied(true);
@@ -311,7 +312,7 @@ export function RegisterWizard() {
                     />
                     <span>
                       <span className="block text-deep">{type.label}</span>
-                      <span className="mt-1 block text-base text-navy/60">{type.limit}</span>
+                      {type.limit ? <span className="mt-1 block text-base text-navy/60">{type.limit}</span> : null}
                     </span>
                   </label>
                 ))}
@@ -319,7 +320,7 @@ export function RegisterWizard() {
             </fieldset>
             {form.attendeeType === "brand" && (
               <TextArea
-                label="Describe the packaging challenge you are bringing"
+                label={brandPrompt}
                 value={form.challenge}
                 error={errors.challenge}
                 onChange={(value) => update("challenge", value)}
@@ -327,18 +328,10 @@ export function RegisterWizard() {
             )}
             {form.attendeeType !== "brand" && (
               <TextArea
-                label="Bring a solution"
+                label={solutionPrompt}
                 value={form.solution}
                 error={errors.solution}
                 onChange={(value) => update("solution", value)}
-              />
-            )}
-            {form.attendeeType === "provider" && (
-              <TextArea
-                label="Describe the packaging challenge or buying opportunity"
-                value={form.opportunity}
-                error={errors.opportunity}
-                onChange={(value) => update("opportunity", value)}
               />
             )}
           </div>
@@ -347,9 +340,9 @@ export function RegisterWizard() {
         {step === 1 && (
           <fieldset>
             <legend className={labelClass}>Interest areas</legend>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid items-start gap-2 sm:grid-cols-2">
               {interests.map((item) => (
-                <label key={item} className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition ${form.interests.includes(item) ? "border-orange bg-orange/5" : "border-navy/15 hover:border-navy/40"}`}>
+                <label key={item} className={`flex h-fit cursor-pointer items-start gap-3 self-start rounded-xl border px-4 py-3 transition ${form.interests.includes(item) ? "border-orange bg-orange/5" : "border-navy/15 hover:border-navy/40"}`}>
                   <input
                     type="checkbox"
                     checked={form.interests.includes(item)}
@@ -387,15 +380,15 @@ export function RegisterWizard() {
                   <p className="font-display text-2xl font-semibold text-navy">${price.toLocaleString("en-US")}</p>
                 )}
               </div>
-              {discountApplied && <p className="mt-2 text-base text-navy/70">Discount ({form.coupon})</p>}
+              {discountApplied && <p className="mt-2 text-base text-navy/70">Voucher ({form.coupon})</p>}
               <div className="mt-4 flex items-baseline justify-between border-t border-navy/10 pt-4">
                 <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy/60">Total</p>
                 <p className="font-display text-3xl font-semibold tracking-tight text-navy">${amountDue.toLocaleString("en-US")}</p>
               </div>
-              <p className="mt-3 text-base text-deep/70">{selected.limit}</p>
+              {selected.limit ? <p className="mt-3 text-base text-deep/70">{selected.limit}</p> : null}
             </div>
             <div>
-              <span className={labelClass}>Discount code</span>
+              <span className={labelClass}>Voucher code</span>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <input
                   value={form.coupon}
@@ -425,7 +418,13 @@ export function RegisterWizard() {
                 onChange={(event) => update("terms", event.target.checked)}
                 className="mt-1 accent-orange"
               />
-              I agree to the event terms.
+              <span>
+                I agree to the{" "}
+                <Link href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-navy underline decoration-orange underline-offset-4 hover:text-orange">
+                  event terms
+                </Link>
+                .
+              </span>
             </label>
             {errors.terms && <p className="text-base text-orange">{errors.terms}</p>}
             <RegistrationCheckout
@@ -620,7 +619,7 @@ function Confirmation({
                 <div className="flex justify-between"><span>Subtotal</span><span>${price}</span></div>
                 {discountCode && (
                   <div className="flex justify-between">
-                    <span>Discount ({discountCode})</span>
+                    <span>Voucher ({discountCode})</span>
                     <span>-${price}</span>
                   </div>
                 )}

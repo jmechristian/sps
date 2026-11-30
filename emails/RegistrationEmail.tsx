@@ -164,7 +164,7 @@ export function RegistrationEmail({
                 <Section style={{ padding: "10px 12px", borderBottom: `1px solid ${GRAY_BORDER}` }}>
                   <Row>
                     <Column style={{ width: "50%" }}>
-                      <Text style={{ fontSize: "13px", color: DARK, margin: 0, ...font }}>{`Discount (${coupon})`}</Text>
+                      <Text style={{ fontSize: "13px", color: DARK, margin: 0, ...font }}>{`Voucher (${coupon})`}</Text>
                     </Column>
                     <Column style={{ width: "25%", textAlign: "center" }}>
                       <Text style={{ fontSize: "13px", color: DARK, margin: 0, ...font }}>1</Text>

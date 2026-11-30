@@ -105,10 +105,9 @@ function validate(input: RegistrationInput) {
   if (!input.firstName || !input.lastName || !input.phone || !input.company || !input.jobTitle) return "Fill in every contact field.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email)) return "Enter a valid email.";
   if (!input.terms) return "Accept the event terms to continue.";
-  if (input.attendeeType === "brand" && !input.challenge) return "Describe the packaging challenge you are bringing.";
-  if (input.attendeeType === "provider" && (!input.solution || !input.opportunity)) return "Describe the solution and the buying opportunity.";
-  if (input.attendeeType === "sponsor" && !input.solution) return "Describe the solution you are bringing.";
-  if (input.interests.includes("Other") && !input.otherInterest) return "Describe the other interest.";
+  if (input.attendeeType === "brand" && !input.challenge) return "Describe your current packaging challenge and what you are looking to accomplish at this event.";
+  if ((input.attendeeType === "provider" || input.attendeeType === "sponsor") && !input.solution) return "Describe your leading solutions and the types of packaging or services you offer.";
+  if (input.interests.some((item) => item === "Other" || item === "Other (describe)") && !input.otherInterest) return "Describe the other interest.";
   return null;
 }
 
