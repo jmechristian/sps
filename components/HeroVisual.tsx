@@ -11,6 +11,12 @@ function subscribe(onChange: () => void) {
   return () => media.removeEventListener("change", onChange);
 }
 
+function subscribeRoom(onChange: () => void) {
+  const media = window.matchMedia("(min-width: 48rem)");
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
 function StaticPlate() {
   return (
     <div className="relative h-full min-h-[320px] w-full" aria-hidden>
@@ -29,6 +35,8 @@ function StaticPlate() {
 
 export function HeroVisual() {
   const reduced = useSyncExternalStore(subscribe, () => window.matchMedia("(prefers-reduced-motion: reduce)").matches, () => false);
+  const shown = useSyncExternalStore(subscribeRoom, () => window.matchMedia("(min-width: 48rem)").matches, () => false);
+  if (!shown) return null;
 
   return (
     <div className="relative h-full w-full">

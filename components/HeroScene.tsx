@@ -29,7 +29,7 @@ import {
   SpotLight,
   Vector3,
 } from "three";
-import type { MeshStandardMaterial, Object3D } from "three";
+import type { Material, MeshStandardMaterial, Object3D } from "three";
 
 const ENTER = 0.4;
 const SETTLE = 0.28;
@@ -316,7 +316,10 @@ function prepare(source: Object3D, src: string) {
   const height = new Float32Array(Math.max(total, 1));
   for (let i = 0; i < total; i += 1) height[i] = (positions[i * 3 + 1] - minY) / span;
   geometry.setAttribute("aHeight", new BufferAttribute(height, 1));
-  const lines = new LineSegments(geometry, new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+  const lines = new LineSegments<BufferGeometry, Material>(
+    geometry,
+    new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+  );
   lines.frustumCulled = false;
   lines.renderOrder = 2;
   wrapper.add(lines);
