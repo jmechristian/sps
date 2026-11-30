@@ -49,8 +49,13 @@ const MODELS = ["/bulb_updated.glb", "/boots_updated.glb", "/tire_updated.glb", 
 const FACE_YAW: Partial<Record<(typeof MODELS)[number], number>> = {};
 
 const FIT: Partial<Record<(typeof MODELS)[number], number>> = {
+  "/bulb_updated.glb": 1.12,
   "/apple_updated.glb": 0.82,
-  "/satellite_updated.glb": 0.92,
+  "/satellite_updated.glb": 0.98,
+};
+
+const NUDGE: Partial<Record<(typeof MODELS)[number], [number, number]>> = {
+  "/bulb_updated.glb": [-0.12, -0.16],
 };
 
 type Prepared = {
@@ -261,6 +266,10 @@ function prepare(source: Object3D, src: string) {
   if (fit) {
     wrapper.scale.multiplyScalar(fit);
     wrapper.updateMatrixWorld(true);
+  }
+  const nudge = NUDGE[src as (typeof MODELS)[number]];
+  if (nudge) {
+    wrapper.position.set(nudge[0] * Math.cos(FACE), nudge[1], nudge[0] * Math.sin(FACE));
   }
 
   wrapper.updateMatrixWorld(true);
