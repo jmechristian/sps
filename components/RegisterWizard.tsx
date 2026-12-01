@@ -52,7 +52,7 @@ const interests = [
   "Product and package testing",
   "Medical packaging",
   "Package design and/or prototyping",
-  "Package printing and decoration",
+  "Printing and color alignment",
   otherInterest,
 ];
 
