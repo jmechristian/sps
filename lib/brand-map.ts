@@ -21,32 +21,13 @@ export type BrandPlace = {
   brands: BrandSite[];
 };
 
-const CATEGORY_ALIASES: Record<string, string> = {
-  "food/bev": "Food & beverage",
-  "food & beverage": "Food & beverage",
-  cpg: "CPG",
-  "consumer goods & retail": "CPG",
-  industrial: "Industrial",
-  retail: "Retail",
-  auto: "Automotive",
-  clothing: "Apparel",
-  "healthcare/wellness": "Healthcare",
-  "home applicances": "Home appliances",
-  tobacco: "Tobacco",
-  electronics: "Electronics",
-  "chemical manufacturing": "Chemical",
-  defense: "Defense",
-  technology: "Technology",
-  biotechnology: "Biotechnology",
-};
-
 type TargetItem = {
   kind?: string;
   name?: string;
   personCompany?: string;
   city?: string;
   region?: string;
-  category?: string;
+  spsWebCategory?: string;
   latitude?: number;
   longitude?: number;
   archived?: boolean;
@@ -58,9 +39,7 @@ function brandLabel(item: TargetItem) {
 }
 
 function categoryLabel(value: string | null | undefined) {
-  const raw = String(value || "").trim();
-  if (!raw) return "";
-  return CATEGORY_ALIASES[raw.toLowerCase()] || raw;
+  return String(value || "").trim();
 }
 
 function groupPlaces(items: TargetItem[]): BrandPlace[] {
@@ -88,7 +67,7 @@ function groupPlaces(items: TargetItem[]): BrandPlace[] {
     const key = name.toLowerCase();
     if (name && !place.seen.has(key)) {
       place.seen.add(key);
-      place.brands.push({ name, category: categoryLabel(item.category) });
+      place.brands.push({ name, category: categoryLabel(item.spsWebCategory) });
     }
     if (!place.city && item.city) place.city = String(item.city).trim();
     if (!place.region && item.region) place.region = String(item.region).trim();
@@ -126,7 +105,7 @@ export async function getBrandMap(): Promise<BrandPlace[]> {
           IndexName: INDEX,
           KeyConditionExpression: "campaignID = :id",
           ExpressionAttributeValues: { ":id": CAMPAIGN_ID },
-          ProjectionExpression: "kind, #n, personCompany, city, #r, category, latitude, longitude, archived",
+          ProjectionExpression: "kind, #n, personCompany, city, #r, spsWebCategory, latitude, longitude, archived",
           ExpressionAttributeNames: { "#n": "name", "#r": "region" },
           ExclusiveStartKey,
         }),

@@ -14,20 +14,9 @@ const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
 const FRAME_NORTH = 37;
 
 const CATEGORY_COLORS: Record<string, string> = {
-  'Food & beverage': '#e54926',
-  CPG: '#d4920a',
+  'Consumer Goods': '#e54926',
   Industrial: '#15345e',
-  Retail: '#2c6a9c',
-  Automotive: '#c43718',
-  Apparel: '#6b4c9a',
-  Healthcare: '#0f766e',
-  'Home appliances': '#b45309',
-  Tobacco: '#64748b',
-  Electronics: '#0e7490',
-  Chemical: '#9a3412',
-  Defense: '#334155',
-  Technology: '#1d4ed8',
-  Biotechnology: '#15803d',
+  'Durable Goods': '#d4920a',
 };
 
 function categoryColor(category: string) {
