@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { PhotoSlot } from "@/components/PhotoSlot";
 import { venueShots } from "@/lib/content";
 import { EVENT } from "@/lib/event";
-import { ROOM_BLOCK_RELEASE, roomBlock } from "@/lib/room-block";
+import { roomBlock } from "@/lib/room-block";
 
 export const metadata: Metadata = {
   title: "Travel",
@@ -27,34 +27,24 @@ export default function TravelPage() {
           <p className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-orange">Stay</p>
           <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">The James F. Martin Inn</h2>
           <p className="mt-3 max-w-3xl leading-snug text-deep/80">
-            Rooms are held for the nights of April 19 and April 20, 2027. The count is how many rooms are in the block, and the rate is per night. The block is released {ROOM_BLOCK_RELEASE}.
+            Stay on site, a short walk from the summit.
           </p>
           <HotelQr className="mt-8 max-w-xl" />
-          <div className="mt-8 overflow-x-auto">
-              <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
+          <div className="mt-8 max-w-xl">
+              <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-navy/15 font-display text-xs font-semibold uppercase tracking-[0.12em] text-navy">
                     <th className="py-3 pr-4 font-semibold">Room</th>
-                    <th className="px-3 py-3 font-semibold">Rate</th>
-                    <th className="px-3 py-3 font-semibold">Mon, April 19</th>
-                    <th className="py-3 pl-3 font-semibold">Tue, April 20</th>
+                    <th className="py-3 pl-3 text-right font-semibold">Rate</th>
                   </tr>
                 </thead>
                 <tbody>
                   {roomBlock.map((row) => (
                     <tr key={row.room} className="border-b border-navy/10 text-deep">
                       <td className="py-3 pr-4">{row.room}</td>
-                      <td className="px-3 py-3">${row.rate}</td>
-                      <td className="px-3 py-3">{row.monday}</td>
-                      <td className="py-3 pl-3">{row.tuesday}</td>
+                      <td className="py-3 pl-3 text-right">${row.rate}</td>
                     </tr>
                   ))}
-                  <tr className="font-display font-semibold text-deep">
-                    <td className="py-3 pr-4">Total rooms</td>
-                    <td className="px-3 py-3" />
-                    <td className="px-3 py-3">{roomBlock.reduce((sum, row) => sum + row.monday, 0)}</td>
-                    <td className="py-3 pl-3">{roomBlock.reduce((sum, row) => sum + row.tuesday, 0)}</td>
-                  </tr>
                 </tbody>
               </table>
           </div>
