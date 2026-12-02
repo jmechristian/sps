@@ -29,9 +29,9 @@ export default function TravelPage() {
           <p className="mt-3 max-w-3xl leading-snug text-deep/80">
             Stay on site, a short walk from the summit.
           </p>
-          <HotelQr className="mt-8 max-w-xl" />
-          <div className="mt-8 max-w-xl">
-              <table className="w-full border-collapse text-left text-sm">
+          <div className="mt-8 grid items-start gap-10 md:grid-cols-2">
+            <HotelQr />
+            <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-navy/15 font-display text-xs font-semibold uppercase tracking-[0.12em] text-navy">
                     <th className="py-3 pr-4 font-semibold">Room</th>
@@ -46,7 +46,7 @@ export default function TravelPage() {
                     </tr>
                   ))}
                 </tbody>
-              </table>
+            </table>
           </div>
         </div>
       </section>
