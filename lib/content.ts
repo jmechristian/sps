@@ -1,3 +1,5 @@
+import { ROOM_BLOCK_URL } from "@/lib/room-block";
+
 export const differentiators = [
   {
     title: "Bring the real problem",
@@ -83,6 +85,8 @@ export type FaqItem = {
   category: string;
   question: string;
   answer: string;
+  linkHref?: string;
+  linkLabel?: string;
 };
 
 export const faqs: FaqItem[] = [
@@ -154,7 +158,9 @@ export const faqs: FaqItem[] = [
     category: "Travel",
     question: "Is there a hotel block?",
     answer:
-      "A room block has not been announced. The James F. Martin Inn is on site at the Conference Center and Inn. This page will list the block when it exists.",
+      "Yes. The James F. Martin Inn, on site at Madren, is holding rooms for April 19 and April 20, 2027. Standard Executive King rooms are $155 a night, Standard Two Queen rooms are $165, King Suites are $175, and Double Queen Suites are $185. The block is released March 8, 2026.",
+    linkHref: ROOM_BLOCK_URL,
+    linkLabel: ROOM_BLOCK_URL,
   },
   {
     id: "getting-there",

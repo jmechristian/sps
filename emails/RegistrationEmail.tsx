@@ -256,7 +256,7 @@ export function RegistrationEmail({
               <Column style={{ width: "50%", verticalAlign: "top", paddingRight: "12px" }}>
                 <Text style={{ fontSize: "16px", fontWeight: 700, color: DARK, margin: "0 0 10px", ...font }}>Hotel and Travel</Text>
                 <Text style={{ fontSize: "13px", color: MUTED, margin: "0 0 16px", lineHeight: "1.6", ...font }}>
-                  A hotel block is not booked yet. The James F. Martin Inn is on the Madren property. Greenville-Spartanburg (GSP) is about an hour away, with Charlotte and Atlanta as longer options. On-site parking details will be confirmed closer to the summit.
+                  The James F. Martin Inn, on the Madren property, is holding a room block for April 19 and 20. Rates and the booking link are on the travel page. Greenville-Spartanburg (GSP) is about an hour away, with Charlotte and Atlanta as longer options. On-site parking details will be confirmed closer to the summit.
                 </Text>
                 <Button href={travelUrl} style={{ backgroundColor: NAVY, color: "#ffffff", padding: "10px 22px", borderRadius: "6px", fontSize: "13px", fontWeight: 700, textDecoration: "none", ...font }}>
                   Travel Details

@@ -12,7 +12,7 @@ export function FaqList({ items }: { items: FaqItem[] }) {
     const needle = query.trim().toLowerCase();
     if (!needle) return items;
     return items.filter((item) =>
-      `${item.question} ${item.answer} ${item.category}`.toLowerCase().includes(needle),
+      `${item.question} ${item.answer} ${item.category} ${item.linkHref ?? ""}`.toLowerCase().includes(needle),
     );
   }, [items, query]);
 
@@ -72,9 +72,17 @@ export function FaqList({ items }: { items: FaqItem[] }) {
                       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                       className="overflow-hidden"
                     >
-                      <p className="max-w-3xl px-5 pb-6 leading-snug text-deep/80 md:px-7">
-                        {item.answer}
-                      </p>
+                      <div className="max-w-3xl px-5 pb-6 leading-snug text-deep/80 md:px-7">
+                        <p>{item.answer}</p>
+                        {item.linkHref ? (
+                          <a
+                            href={item.linkHref}
+                            className="mt-3 block break-all text-navy underline decoration-orange underline-offset-4"
+                          >
+                            {item.linkLabel ?? item.linkHref}
+                          </a>
+                        ) : null}
+                      </div>
                     </motion.div>
                   )}
                 </AnimatePresence>

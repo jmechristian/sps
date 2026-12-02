@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { HotelQr } from "@/components/HotelQr";
 import { getEventContent } from "@/lib/appsync";
 import { EVENT } from "@/lib/event";
 import { ATTENDEE_LABELS, getRegistrant } from "@/lib/registrants";
@@ -64,6 +65,11 @@ async function RegistrantDashboard({ params }: { params: Promise<{ id: string }>
             <a href={`mailto:${EVENT.email}`} className="mt-4 block rounded-full border border-navy/15 px-4 py-3 text-center font-display text-sm font-semibold text-navy hover:border-orange hover:text-orange">
               Contact organizer
             </a>
+          </section>
+
+          <section className="rounded-2xl border border-navy/10 bg-paper px-5 py-5">
+            <h2 className="font-display text-sm font-semibold text-deep">James F. Martin Inn</h2>
+            <HotelQr className="mt-4" />
           </section>
         </div>
 
