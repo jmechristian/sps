@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandMapSection } from "@/components/BrandMapSection";
+import { FlyerInterest } from "@/components/FlyerInterest";
 import { HeroVisual } from "@/components/HeroVisual";
 import { LogoRibbon } from "@/components/LogoRibbon";
 import { People } from "@/components/People";
@@ -149,15 +150,28 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="relative z-10 bg-cream-deep">
-        <div className="mx-auto grid max-w-6xl gap-6 px-5 py-24 md:grid-cols-3">
-          {pillars.map((item) => (
-            <Reveal key={item.title}>
-              <PhotoSlot file={item.image} label={item.label} />
-              <h3 className="mt-4 font-display text-2xl font-semibold tracking-tight">{item.title}</h3>
-              <p className="mt-2 text-deep/75">{item.body}</p>
-            </Reveal>
-          ))}
+      <section className="relative z-10 bg-cream-deep text-deep">
+        <div className="mx-auto max-w-6xl px-5 py-24">
+          <div>
+            <h3 className="font-display text-3xl font-semibold tracking-tight text-balance">
+              Looking for more information?
+            </h3>
+            <p className="mt-4 max-w-2xl leading-snug text-deep/75">
+              Let us know your interest and download the information flyer.
+            </p>
+            <div className="mt-8">
+              <FlyerInterest />
+            </div>
+          </div>
+          <div className="mt-16 grid gap-6 md:grid-cols-3">
+            {pillars.map((item) => (
+              <Reveal key={item.title}>
+                <PhotoSlot file={item.image} label={item.label} />
+                <h3 className="mt-4 font-display text-2xl font-semibold tracking-tight">{item.title}</h3>
+                <p className="mt-2 text-deep/75">{item.body}</p>
+              </Reveal>
+            ))}
+          </div>
         </div>
       </section>
 
