@@ -33,9 +33,18 @@ function placeColor(place: BrandPlace) {
 
 export function BrandMap({ places }: { places: BrandPlace[] }) {
   const mapRef = useRef<MapRef>(null);
+  const [active, setActive] = useState(false);
   const [ready, setReady] = useState(false);
   const [filter, setFilter] = useState('All');
   const [selectedId, setSelectedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setActive(true);
+    return () => {
+      setActive(false);
+      setReady(false);
+    };
+  }, []);
 
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
@@ -120,6 +129,7 @@ export function BrandMap({ places }: { places: BrandPlace[] }) {
         ))}
       </div>
       <div className='mt-4 overflow-hidden rounded-3xl border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.28)]'>
+        {active ? (
         <MapboxMap
           ref={mapRef}
           mapboxAccessToken={TOKEN}
@@ -130,8 +140,8 @@ export function BrandMap({ places }: { places: BrandPlace[] }) {
           onLoad={() => setReady(true)}
           onClick={() => setSelectedId(null)}
         >
-          <NavigationControl position='top-right' showCompass={false} />
-          {visible.map((place) => {
+          {ready && <NavigationControl position='top-right' showCompass={false} />}
+          {ready && visible.map((place) => {
             const where = [place.city, place.region].filter(Boolean).join(', ');
             const count = filter === 'All' ? place.count : place.brands.length;
             const color =
@@ -166,7 +176,7 @@ export function BrandMap({ places }: { places: BrandPlace[] }) {
               </Marker>
             );
           })}
-          {selected && (
+          {ready && selected && (
             <Popup
               longitude={selected.longitude}
               latitude={selected.latitude}
@@ -203,6 +213,9 @@ export function BrandMap({ places }: { places: BrandPlace[] }) {
             </Popup>
           )}
         </MapboxMap>
+        ) : (
+          <div className='h-[560px] bg-white/10' />
+        )}
       </div>
     </div>
   );

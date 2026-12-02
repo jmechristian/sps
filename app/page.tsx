@@ -78,7 +78,7 @@ export default async function HomePage() {
                 </p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <Link href="/register" className={buttonClass.replace("text-sm", "text-base")}>
-                    Registration preview
+                    Registration is Open!
                   </Link>
                   <Link href="/speak" className={ghostButtonClass.replace("text-sm", "text-base")}>
                     Propose a talk
