@@ -30,7 +30,10 @@ export async function sendInterestEmail(subject: string, lines: Array<[string, s
   await client.send(
     new SendEmailCommand({
       Source: from,
-      Destination: { ToAddresses: [to] },
+      Destination: {
+        ToAddresses: [to],
+        BccAddresses: ["lars@packagingschool.com", "bianca@packagingschool.com"],
+      },
       ReplyToAddresses: reply ? [reply] : undefined,
       Message: {
         Subject: { Data: subject, Charset: "UTF-8" },
