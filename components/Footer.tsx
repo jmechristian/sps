@@ -42,7 +42,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-5 py-4 text-center text-xs leading-relaxed text-cream/60">
+        <p className="mx-auto max-w-6xl px-5 py-4 text-center text-sm leading-relaxed text-cream/75">
           Powered by The <SchoolLink className="underline decoration-white/30 underline-offset-4 hover:text-gold" />, Developed at Clemson University &amp; Licensed by the SC Commission on Higher Education
         </p>
       </div>
