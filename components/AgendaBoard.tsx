@@ -81,7 +81,7 @@ export function AgendaBoard({ sessions, preview }: { sessions: SessionItem[]; pr
     return [...map.entries()];
   }, [sessions]);
 
-  const [active, setActive] = useState(days[0]?.[0] ?? "");
+  const [active, setActive] = useState(days.find(([day]) => day.endsWith("-04-20"))?.[0] ?? days[0]?.[0] ?? "");
   const current = days.find(([day]) => day === active)?.[1] ?? days[0]?.[1] ?? [];
 
   return (

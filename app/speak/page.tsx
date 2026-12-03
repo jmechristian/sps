@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { InterestForm } from "@/components/InterestForm";
 import { PageHeader } from "@/components/PageHeader";
+import { SchoolLink } from "@/components/SchoolLink";
 
 export const metadata: Metadata = {
   title: "Speak",
@@ -41,7 +42,11 @@ export default function SpeakPage() {
           fields={fields}
           submitLabel="Send speaker interest"
           successTitle="We have your topic."
-          successBody="A note is on its way to the Packaging School team. They will follow up at the email you gave us."
+          successBody={
+            <>
+              A note is on its way to the <SchoolLink className="font-semibold text-navy underline decoration-orange underline-offset-4 hover:text-orange" /> team. They will follow up at the email you gave us.
+            </>
+          }
         />
       </div>
     </>

@@ -9,6 +9,7 @@ const formFieldClass = fieldClass.replace("text-xl", "text-lg");
 
 const steps = ["Contact", "Interests", "Payment", "Confirmation"];
 const price = 799;
+const ticketLabel = `$${price.toLocaleString("en-US")}/ticket`;
 
 const attendeeTypes = [
   {
@@ -264,7 +265,7 @@ export function RegisterWizard() {
     <div className="rounded-3xl border border-navy/10 bg-paper p-5 text-lg md:p-8">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <p className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-navy/60">Southeastern Packaging Summit</p>
-        <p className="font-display text-3xl font-semibold tracking-tight text-navy">${amountDue.toLocaleString("en-US")}</p>
+        <p className="font-display text-3xl font-semibold tracking-tight text-navy">{amountDue === price ? ticketLabel : `$${amountDue.toLocaleString("en-US")}`}</p>
       </div>
       <ol className="mt-6 grid gap-2 sm:grid-cols-4">
         {steps.map((label, index) => {
@@ -373,17 +374,17 @@ export function RegisterWizard() {
                 <p className="text-deep">Registration</p>
                 {discountApplied ? (
                   <p className="font-display text-2xl font-semibold text-navy">
-                    <span className="mr-3 text-lg font-medium text-navy/40 line-through">${price.toLocaleString("en-US")}</span>
+                    <span className="mr-3 text-lg font-medium text-navy/40 line-through">{ticketLabel}</span>
                     $0
                   </p>
                 ) : (
-                  <p className="font-display text-2xl font-semibold text-navy">${price.toLocaleString("en-US")}</p>
+                  <p className="font-display text-2xl font-semibold text-navy">{ticketLabel}</p>
                 )}
               </div>
               {discountApplied && <p className="mt-2 text-base text-navy/70">Voucher ({form.coupon})</p>}
               <div className="mt-4 flex items-baseline justify-between border-t border-navy/10 pt-4">
                 <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy/60">Total</p>
-                <p className="font-display text-3xl font-semibold tracking-tight text-navy">${amountDue.toLocaleString("en-US")}</p>
+                <p className="font-display text-3xl font-semibold tracking-tight text-navy">{amountDue === price ? ticketLabel : `$${amountDue.toLocaleString("en-US")}`}</p>
               </div>
               {selected.limit ? <p className="mt-3 text-base text-deep/70">{selected.limit}</p> : null}
             </div>
@@ -613,10 +614,10 @@ function Confirmation({
               <div className="grid grid-cols-12 gap-2 border-t border-navy/10 px-4 py-3 text-base">
                 <span className="col-span-7">{registrationLabel} – {name}</span>
                 <span className="col-span-2 text-right">1</span>
-                <span className="col-span-3 text-right">${price}</span>
+                <span className="col-span-3 text-right">{ticketLabel}</span>
               </div>
               <div className="space-y-1 border-t border-navy/10 bg-cream px-4 py-3 text-base">
-                <div className="flex justify-between"><span>Subtotal</span><span>${price}</span></div>
+                <div className="flex justify-between"><span>Subtotal</span><span>{ticketLabel}</span></div>
                 {discountCode && (
                   <div className="flex justify-between">
                     <span>Voucher ({discountCode})</span>
@@ -625,7 +626,7 @@ function Confirmation({
                 )}
                 <div className="flex justify-between border-t border-navy/10 pt-2 font-semibold text-deep">
                   <span>Total due</span>
-                  <span>${amountDue}</span>
+                  <span>{amountDue === price ? ticketLabel : `$${amountDue}`}</span>
                 </div>
               </div>
             </div>

@@ -214,7 +214,7 @@ function CardPayment({
       <PaymentElement />
       {error && <p className="rounded-xl bg-orange/10 px-4 py-3 text-base text-orange">{error}</p>}
       <button type="submit" disabled={!stripe || !elements || submitting} className={`${buttonClass} w-full`}>
-        {submitting ? "Processing payment…" : `Pay $${amount.toLocaleString("en-US")}`}
+        {submitting ? "Processing payment…" : `Pay $${amount.toLocaleString("en-US")}/ticket`}
       </button>
     </form>
   );

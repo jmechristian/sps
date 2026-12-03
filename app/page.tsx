@@ -39,6 +39,7 @@ const eventLd = {
   organizer: {
     "@type": "Organization",
     name: "The Packaging School",
+    url: "https://www.packagingschool.com",
     email: EVENT.email,
     telephone: EVENT.phone,
   },

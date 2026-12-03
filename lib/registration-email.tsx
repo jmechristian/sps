@@ -83,9 +83,9 @@ function emailText(input: RegistrationInput, id: string, origin: string) {
   return [
     `${input.firstName}, your registration for the ${EVENT.name} has been received and is pending.`,
     `View your dashboard: ${dashboardUrl}`,
-    `${registrationLabel(input.attendeeType)}: ${money(TICKET_PRICE)}`,
+    `${registrationLabel(input.attendeeType)}: ${money(TICKET_PRICE)}/ticket`,
     input.coupon ? `Voucher (${input.coupon}): -${money(TICKET_PRICE)}` : "",
-    `Paid: ${money(total)}`,
+    `Paid: ${money(total)}${total === TICKET_PRICE ? "/ticket" : ""}`,
     `${EVENT.dates} · ${EVENT.venue}, ${EVENT.address}, ${EVENT.city}`,
   ]
     .filter(Boolean)

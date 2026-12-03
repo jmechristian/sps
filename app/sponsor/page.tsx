@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { InterestForm } from "@/components/InterestForm";
 import { PageHeader } from "@/components/PageHeader";
+import { SchoolLink } from "@/components/SchoolLink";
 
 export const metadata: Metadata = {
   title: "Sponsor",
@@ -30,7 +31,11 @@ export default function SponsorPage() {
           fields={fields}
           submitLabel="Send sponsor interest"
           successTitle="You are on the list."
-          successBody="The Packaging School team will follow up by email with sponsorship details."
+          successBody={
+            <>
+              The <SchoolLink className="font-semibold text-navy underline decoration-orange underline-offset-4 hover:text-orange" /> team will follow up by email with sponsorship details.
+            </>
+          }
         />
       </div>
     </>

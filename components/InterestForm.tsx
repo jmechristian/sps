@@ -24,7 +24,7 @@ export function InterestForm({
   fields: Field[];
   submitLabel: string;
   successTitle: string;
-  successBody: string;
+  successBody: React.ReactNode;
 }) {
   const {
     register,

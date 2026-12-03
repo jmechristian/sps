@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EVENT } from "@/lib/event";
 import { Logo } from "./Logo";
+import { SchoolLink } from "./SchoolLink";
 
 export function Footer() {
   return (
@@ -42,7 +43,7 @@ export function Footer() {
       </div>
       <div className="border-t border-white/10">
         <p className="mx-auto max-w-6xl px-5 py-4 font-display text-[0.7rem] uppercase tracking-[0.16em] text-cream/50">
-          The Packaging School
+          The <SchoolLink className="underline decoration-white/30 underline-offset-4 hover:text-gold" />
         </p>
       </div>
     </footer>

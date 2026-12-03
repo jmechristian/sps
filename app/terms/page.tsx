@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
+import { SchoolLink } from "@/components/SchoolLink";
 import { EVENT } from "@/lib/event";
 
 export const metadata: Metadata = {
@@ -21,13 +22,13 @@ export default function TermsPage() {
           <section>
             <h2 className="font-display text-2xl font-semibold tracking-tight text-deep">Registration</h2>
             <p className="mt-3">
-              A registration is for one person at the {EVENT.name}, {EVENT.dates}, at the {EVENT.venue} at {EVENT.campus}, {EVENT.address}, {EVENT.city}. The Packaging School produces the event.
+              A registration is for one person at the {EVENT.name}, {EVENT.dates}, at the {EVENT.venue} at {EVENT.campus}, {EVENT.address}, {EVENT.city}. The <SchoolLink className="font-semibold text-navy underline decoration-orange underline-offset-4 hover:text-orange" /> produces the event.
             </p>
           </section>
           <section>
             <h2 className="font-display text-2xl font-semibold tracking-tight text-deep">Fee</h2>
             <p className="mt-3">
-              The registration fee is $799 per person. A valid voucher code, applied before payment, can reduce that amount. The total shown at checkout is the amount due.
+              The registration fee is $799/ticket. A valid voucher code, applied before payment, can reduce that amount. The total shown at checkout is the amount due.
             </p>
           </section>
           <section>

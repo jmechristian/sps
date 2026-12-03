@@ -80,7 +80,9 @@ export function RegistrationEmail({
           >
             <Img src={logoUrl} width="56" height="60" alt="Southeastern Packaging Summit" style={{ display: "block", margin: "0 auto 16px" }} />
             <Text style={{ margin: "0 0 10px", fontSize: "12px", fontWeight: 700, letterSpacing: "2px", textTransform: "uppercase", color: GOLD, ...font }}>
-              The Packaging School
+              <Link href="https://www.packagingschool.com" style={{ color: GOLD, textDecoration: "underline" }}>
+                The Packaging School
+              </Link>
             </Text>
             <Text style={{ margin: "0 0 12px", fontSize: "30px", lineHeight: "1.15", fontWeight: 700, color: "#ffffff", ...font }}>
               Southeastern
@@ -156,7 +158,7 @@ export function RegistrationEmail({
                     <Text style={{ fontSize: "13px", color: DARK, margin: 0, ...font }}>1</Text>
                   </Column>
                   <Column style={{ width: "25%", textAlign: "right" }}>
-                    <Text style={{ fontSize: "13px", color: DARK, margin: 0, ...font }}>{money(ticketPrice)}</Text>
+                    <Text style={{ fontSize: "13px", color: DARK, margin: 0, ...font }}>{money(ticketPrice)}/ticket</Text>
                   </Column>
                 </Row>
               </Section>
@@ -181,7 +183,7 @@ export function RegistrationEmail({
                     <Text style={{ fontSize: "14px", fontWeight: 700, color: "#ffffff", margin: 0, ...font }}>Paid</Text>
                   </Column>
                   <Column style={{ width: "50%", textAlign: "right" }}>
-                    <Text style={{ fontSize: "14px", fontWeight: 700, color: "#ffffff", margin: 0, ...font }}>{money(total)}</Text>
+                    <Text style={{ fontSize: "14px", fontWeight: 700, color: "#ffffff", margin: 0, ...font }}>{total === ticketPrice ? `${money(total)}/ticket` : money(total)}</Text>
                   </Column>
                 </Row>
               </Section>

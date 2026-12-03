@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { HotelQr } from "@/components/HotelQr";
 import { getEventContent } from "@/lib/appsync";
 import { EVENT } from "@/lib/event";
-import { ATTENDEE_LABELS, getRegistrant } from "@/lib/registrants";
+import { ATTENDEE_LABELS, TICKET_PRICE, getRegistrant } from "@/lib/registrants";
 
 export const metadata: Metadata = {
   title: "Registration",
@@ -122,7 +122,7 @@ async function RegistrantDashboard({ params }: { params: Promise<{ id: string }>
               </div>
               <div className="space-y-1 text-deep">
                 <p>
-                  <span className="font-semibold">Total amount:</span> ${registrant.totalAmount}
+                  <span className="font-semibold">Total amount:</span> {registrant.totalAmount === TICKET_PRICE ? `$${TICKET_PRICE}/ticket` : `$${registrant.totalAmount}`}
                 </p>
                 <p>
                   <span className="font-semibold">Status:</span> {registrant.status}

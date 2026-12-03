@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import { SchoolLink } from "./SchoolLink";
 
 const ROTATE_MS = 3500;
 
@@ -28,12 +29,14 @@ export function ProblemCycle({ steps }: { steps: ProblemStep[] }) {
     <div>
       <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-orange">From the Packaging School team</p>
+          <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-orange">
+            From the <SchoolLink className="underline decoration-orange/40 underline-offset-4 hover:text-orange-deep" /> team
+          </p>
           <h2 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-balance text-deep sm:text-5xl">
             Built for the packaging problem you already have.
           </h2>
           <p className="mt-4 max-w-2xl text-xl leading-snug text-deep/75">
-            The Packaging School has produced the Automotive Packaging Summit, a sold-out event for the past 10 years. This one is for the Southeast: engineers, providers, and brand teams in the same room.
+            The <SchoolLink className="font-semibold text-deep underline decoration-orange underline-offset-4 hover:text-orange" /> has produced the Automotive Packaging Summit, a sold-out event for the past 10 years. This one is for the Southeast: engineers, providers, and brand teams in the same room.
           </p>
         </div>
         <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-deep lg:w-[22rem] lg:justify-self-end">

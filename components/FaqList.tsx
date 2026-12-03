@@ -3,6 +3,19 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import type { FaqItem } from "@/lib/content";
+import { SchoolLink } from "@/components/SchoolLink";
+
+function linkSchool(text: string) {
+  const parts = text.split(/(Packaging School)/g);
+  if (parts.length === 1) return text;
+  return parts.map((part, index) =>
+    part === "Packaging School" ? (
+      <SchoolLink key={index} className="font-semibold text-navy underline decoration-orange underline-offset-4 hover:text-orange" />
+    ) : (
+      <span key={index}>{part}</span>
+    ),
+  );
+}
 
 export function FaqList({ items }: { items: FaqItem[] }) {
   const [query, setQuery] = useState("");
@@ -73,7 +86,7 @@ export function FaqList({ items }: { items: FaqItem[] }) {
                       className="overflow-hidden"
                     >
                       <div className="max-w-3xl px-5 pb-6 leading-snug text-deep/80 md:px-7">
-                        <p>{item.answer}</p>
+                        <p>{linkSchool(item.answer)}</p>
                         {item.linkHref ? (
                           <a
                             href={item.linkHref}
