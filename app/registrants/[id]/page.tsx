@@ -3,18 +3,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { HotelQr } from "@/components/HotelQr";
-import { getEventContent } from "@/lib/appsync";
+import { SchoolLink } from "@/components/SchoolLink";
 import { EVENT } from "@/lib/event";
 import { ATTENDEE_LABELS, TICKET_PRICE, getRegistrant } from "@/lib/registrants";
+import { buttonClass } from "@/lib/styles";
 
 export const metadata: Metadata = {
   title: "Registration",
   description: "Your Southeastern Packaging Summit registration.",
 };
 
+const kicker = "font-display text-xs font-semibold uppercase tracking-[0.18em] text-orange";
+const secondaryButton =
+  "inline-flex w-full items-center justify-center rounded-full border border-navy/15 px-5 py-3 font-display text-sm font-semibold text-navy transition hover:border-orange hover:text-orange";
+
 export default function RegistrantPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-6xl px-5 py-20 text-navy/70">Loading registration…</p>}>
+    <Suspense fallback={<p className="mx-auto max-w-6xl px-5 py-20 text-deep/70">Loading your registration…</p>}>
       <RegistrantDashboard params={params} />
     </Suspense>
   );
@@ -22,142 +27,108 @@ export default function RegistrantPage({ params }: { params: Promise<{ id: strin
 
 async function RegistrantDashboard({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [registrant, content] = await Promise.all([getRegistrant(id), getEventContent()]);
+  const registrant = await getRegistrant(id);
   if (!registrant) notFound();
 
-  const days = new Map<string, typeof content.sessions>();
-  for (const session of content.sessions) {
-    const key = session.date.slice(0, 10);
-    days.set(key, [...(days.get(key) ?? []), session]);
-  }
-  const initials = `${registrant.firstName[0] || ""}${registrant.lastName[0] || ""}`.toUpperCase() || "SP";
-  const approved = registrant.status === "APPROVED";
+  const name = [registrant.firstName, registrant.lastName].filter(Boolean).join(" ") || "Registrant";
+  const role = [registrant.jobTitle, registrant.company].filter(Boolean).join(" · ");
+  const status = statusCopy(registrant.status);
+  const receipt = receiptUrl(registrant.invoice);
+  const amount = registrant.totalAmount === TICKET_PRICE ? `$${TICKET_PRICE.toLocaleString("en-US")}/ticket` : `$${registrant.totalAmount.toLocaleString("en-US")}`;
   const label = ATTENDEE_LABELS[registrant.attendeeType] || registrant.attendeeType;
+  const interests = [...registrant.interests];
+  if (registrant.otherInterest && !interests.includes(registrant.otherInterest)) interests.push(registrant.otherInterest);
+  const challengeLabel = registrant.attendeeType === "OEM" ? "Packaging challenge" : "Solutions";
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-5 py-12">
-      <div className="grid items-start gap-4 rounded-3xl bg-cream-deep p-4 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-3">
-          <section className="rounded-2xl border border-navy/10 bg-paper px-5 py-6 text-center">
-            <div className="mx-auto grid h-24 w-24 place-items-center rounded-full bg-navy font-display text-3xl font-semibold text-cream">{initials}</div>
-            <h1 className="mt-4 font-display text-3xl font-semibold leading-tight tracking-tight text-deep">
-              {registrant.firstName}
-              <br />
-              {registrant.lastName}
-            </h1>
-            {registrant.jobTitle && <p className="mt-2 text-base text-deep/80">{registrant.jobTitle}</p>}
-            {registrant.company && <p className="text-base text-navy/70">{registrant.company}</p>}
-          </section>
+    <div className="mx-auto w-full max-w-6xl px-5 py-16">
+      <header className="max-w-3xl">
+        <p className={kicker}>Your registration</p>
+        <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-balance text-deep sm:text-5xl">{name}</h1>
+        {role && <p className="mt-4 leading-snug text-deep/75">{withSchool(role)}</p>}
+        <p className="mt-2 leading-snug text-deep/75">
+          {EVENT.dates} · {EVENT.venue}, {EVENT.city}
+        </p>
+      </header>
 
-          <section className="rounded-2xl border border-navy/10 bg-paper px-5 py-5">
-            <h2 className="font-display text-sm font-semibold text-deep">Registration status</h2>
-            <p className={`mt-3 inline-flex rounded-full px-3 py-1 font-display text-xs font-semibold uppercase tracking-[0.14em] ${approved ? "bg-navy text-cream" : "bg-gold/25 text-deep"}`}>
-              {registrant.status}
-            </p>
-            <div className="mt-5 divide-y divide-navy/10 overflow-hidden rounded-xl border border-navy/10 text-base">
-              <Link href="/agenda" className="block px-4 py-3 font-display text-sm font-semibold text-navy hover:bg-cream">
-                View agenda
+      <div className="mt-12 grid items-start gap-6 lg:grid-cols-12">
+        <div className="space-y-6 lg:col-span-5">
+          <section className="rounded-3xl border border-navy/10 bg-paper p-7">
+            <p className={kicker}>Status</p>
+            <p className={`mt-4 inline-flex rounded-full px-3 py-1 font-display text-xs font-semibold uppercase tracking-[0.14em] ${status.tone}`}>{status.label}</p>
+            <p className="mt-4 leading-snug text-deep/80">{status.note}</p>
+            <div className="mt-6 flex items-end justify-between gap-4 border-t border-navy/10 pt-5">
+              <div>
+                <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy">Amount paid</p>
+                {registrant.discountCode && <p className="mt-2 text-deep/70">Voucher {registrant.discountCode}</p>}
+              </div>
+              <p className="font-display text-3xl font-semibold tracking-tight text-deep">{amount}</p>
+            </div>
+            {registrant.paymentConfirmation && (
+              <p className="mt-4 break-all text-sm leading-snug text-deep/60">Payment reference {registrant.paymentConfirmation}</p>
+            )}
+            <div className="mt-6 grid gap-3">
+              {receipt && (
+                <a href={receipt} target="_blank" rel="noopener noreferrer" className={`${buttonClass} w-full`}>
+                  Download receipt
+                </a>
+              )}
+              <Link href="/agenda" className={secondaryButton}>
+                View the agenda
               </Link>
-              <Link href="/travel" className="block px-4 py-3 font-display text-sm font-semibold text-navy hover:bg-cream">
+              <Link href="/travel" className={secondaryButton}>
                 Travel and venue
               </Link>
+              <a href={`mailto:${EVENT.email}`} className={secondaryButton}>
+                Contact the organizer
+              </a>
             </div>
-            <a href={`mailto:${EVENT.email}`} className="mt-4 block rounded-full border border-navy/15 px-4 py-3 text-center font-display text-sm font-semibold text-navy hover:border-orange hover:text-orange">
-              Contact organizer
-            </a>
           </section>
 
-          <section className="rounded-2xl border border-navy/10 bg-paper px-5 py-5">
-            <h2 className="font-display text-sm font-semibold text-deep">James F. Martin Inn</h2>
-            <HotelQr className="mt-4" />
+          <section className="rounded-3xl border border-navy/10 bg-paper p-7">
+            <p className={kicker}>Stay</p>
+            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-deep">The James F. Martin Inn</h2>
+            <p className="mt-3 leading-snug text-deep/75">Stay on site, a short walk from the summit. The inn is holding rooms for April 19 and April 20.</p>
+            <HotelQr className="mt-6" />
           </section>
         </div>
 
-        <div className="space-y-4 lg:col-span-9">
-          <section className="rounded-2xl border border-navy/10 bg-paper px-5 py-5">
-            <h2 className="font-display text-2xl font-semibold tracking-tight text-deep">{EVENT.name}</h2>
-            <p className="mt-1 text-navy/70">
-              {EVENT.dates} · {EVENT.city}
-            </p>
-            <h3 className="mt-5 font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy">Agenda snapshot</h3>
-            <p className="mt-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-navy/50">All times Eastern</p>
-            <div className="mt-4 grid gap-3 md:grid-cols-2">
-              {[...days.entries()].map(([day, sessions]) => (
-                <div key={day} className="rounded-xl border border-navy/10 px-4 py-3">
-                  <p className="font-display text-sm font-semibold text-deep">{formatDay(day)}</p>
-                  <ul className="mt-2 space-y-2 text-base text-deep/80">
-                    {sessions.slice(0, 4).map((session) => (
-                      <li key={session.id}>
-                        {timeRange(session.startTime, session.endTime)} {session.title}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section className="rounded-2xl border border-navy/10 bg-paper px-5 py-5">
-            <h2 className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy">Registration summary</h2>
-            <div className="mt-4 grid gap-4 text-base md:grid-cols-2">
-              <div className="space-y-1 text-deep">
-                <p>
-                  <span className="font-semibold">Name:</span> {registrant.firstName} {registrant.lastName}
-                </p>
-                <p>
-                  <span className="font-semibold">Email:</span> {registrant.email}
-                </p>
-                <p>
-                  <span className="font-semibold">Phone:</span> {registrant.phone}
-                </p>
-                <p>
-                  <span className="font-semibold">Company:</span> {registrant.company}
-                </p>
-                <p>
-                  <span className="font-semibold">Title:</span> {registrant.jobTitle}
-                </p>
-                <p>
-                  <span className="font-semibold">Type:</span> {label}
-                </p>
+        <div className="space-y-6 lg:col-span-7">
+          <section className="rounded-3xl border border-navy/10 bg-paper p-7">
+            <h2 className="font-display text-2xl font-semibold tracking-tight text-deep">Registration details</h2>
+            <dl className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+              <Detail label="Name" value={name} />
+              <Detail label="Registration type" value={label} />
+              <Detail label="Email" value={registrant.email} href={registrant.email ? `mailto:${registrant.email}` : undefined} wide />
+              <Detail label="Phone" value={phoneLabel(registrant.phone)} href={registrant.phone ? `tel:${registrant.phone}` : undefined} />
+              <Detail label="Company" value={registrant.company ? withSchool(registrant.company) : null} />
+              <Detail label="Title" value={registrant.jobTitle} />
+              {registrant.discountCode && <Detail label="Voucher code" value={registrant.discountCode} />}
+              {registrant.paymentConfirmation && <Detail label="Payment reference" value={registrant.paymentConfirmation} />}
+            </dl>
+            {interests.length > 0 && (
+              <div className="mt-8 border-t border-navy/10 pt-6">
+                <h3 className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy">Interests</h3>
+                <ul className="mt-4 flex flex-wrap gap-2">
+                  {interests.map((interest) => (
+                    <li key={interest} className="rounded-full bg-cream-deep px-4 py-1.5 text-deep">
+                      {interest}
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <div className="space-y-1 text-deep">
-                <p>
-                  <span className="font-semibold">Total amount:</span> {registrant.totalAmount === TICKET_PRICE ? `$${TICKET_PRICE}/ticket` : `$${registrant.totalAmount}`}
-                </p>
-                <p>
-                  <span className="font-semibold">Status:</span> {registrant.status}
-                </p>
-                {registrant.discountCode && (
-                  <p>
-                    <span className="font-semibold">Voucher code:</span> {registrant.discountCode}
-                  </p>
-                )}
-                {registrant.paymentConfirmation && (
-                  <p>
-                    <span className="font-semibold">Payment confirmation:</span> {registrant.paymentConfirmation}
-                  </p>
-                )}
-                {registrant.interests.length > 0 && (
-                  <p>
-                    <span className="font-semibold">Interests:</span> {registrant.interests.join(", ")}
-                  </p>
-                )}
-                {registrant.otherInterest && (
-                  <p>
-                    <span className="font-semibold">Other:</span> {registrant.otherInterest}
-                  </p>
-                )}
-              </div>
-            </div>
+            )}
             {registrant.packagingChallenge && (
-              <p className="mt-4 text-deep">
-                <span className="font-semibold">Bringing:</span> {registrant.packagingChallenge}
-              </p>
+              <div className="mt-8 border-t border-navy/10 pt-6">
+                <h3 className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy">{challengeLabel}</h3>
+                <p className="mt-3 max-w-3xl leading-snug text-deep/80">{registrant.packagingChallenge}</p>
+              </div>
             )}
             {registrant.buyerQuestion && (
-              <p className="mt-2 text-deep">
-                <span className="font-semibold">Buying opportunity:</span> {registrant.buyerQuestion}
-              </p>
+              <div className="mt-8 border-t border-navy/10 pt-6">
+                <h3 className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy">Buying opportunity</h3>
+                <p className="mt-3 max-w-3xl leading-snug text-deep/80">{registrant.buyerQuestion}</p>
+              </div>
             )}
           </section>
         </div>
@@ -166,29 +137,81 @@ async function RegistrantDashboard({ params }: { params: Promise<{ id: string }>
   );
 }
 
-function formatDay(iso: string) {
-  const [year, month, day] = iso.slice(0, 10).split("-").map(Number);
-  if (!year || !month || !day) return iso;
-  const offsets = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
-  const adjusted = month < 3 ? year - 1 : year;
-  const weekday = (adjusted + Math.floor(adjusted / 4) - Math.floor(adjusted / 100) + Math.floor(adjusted / 400) + offsets[month - 1] + day) % 7;
-  const weeks = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-  const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  return `${weeks[weekday]}, ${months[month - 1]} ${day}`;
+function withSchool(value: string) {
+  return value.split(/(Packaging School)/g).map((part, index) =>
+    part === "Packaging School" ? (
+      <SchoolLink key={index} className="underline decoration-orange/50 underline-offset-4 hover:text-orange" />
+    ) : (
+      part
+    ),
+  );
 }
 
-function clock(value: string | null) {
-  if (!value) return "";
-  const match = value.match(/(?:^|T)(\d{1,2}):(\d{2})/);
-  if (!match) return value;
-  const hours = Number(match[1]);
-  const period = hours >= 12 ? "PM" : "AM";
-  return `${hours % 12 || 12}:${match[2]} ${period}`;
+function phoneLabel(value: string | null) {
+  if (!value) return null;
+  const digits = value.replace(/\D/g, "");
+  const local = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+  if (local.length !== 10) return value;
+  return `${local.slice(0, 3)}-${local.slice(3, 6)}-${local.slice(6)}`;
 }
 
-function timeRange(start: string | null, end: string | null) {
-  const from = clock(start);
-  const to = clock(end);
-  if (!from) return "";
-  return `${from}${to ? `–${to}` : ""}:`;
+function Detail({ label, value, href, wide = false }: { label: string; value: React.ReactNode; href?: string; wide?: boolean }) {
+  if (!value) return null;
+  return (
+    <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
+      <dt className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy">{label}</dt>
+      <dd className="mt-2 leading-snug break-words text-deep">
+        {href ? (
+          <a href={href} className="underline decoration-orange/50 underline-offset-4 hover:text-orange">
+            {value}
+          </a>
+        ) : (
+          value
+        )}
+      </dd>
+    </div>
+  );
+}
+
+function statusCopy(status: string) {
+  if (status === "APPROVED") {
+    return {
+      label: "Confirmed",
+      note: "You are confirmed for the summit.",
+      tone: "bg-navy text-cream",
+    };
+  }
+  if (status === "PENDING") {
+    return {
+      label: "Pending",
+      note: (
+        <>
+          We have your registration. The <SchoolLink className="underline decoration-orange/50 underline-offset-4 hover:text-orange" /> will email you when it is confirmed.
+        </>
+      ),
+      tone: "bg-gold/30 text-deep",
+    };
+  }
+  const label = status
+    .toLowerCase()
+    .split(/[_\s]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+  return {
+    label: label || "In review",
+    note: "Contact the organizer if you need an update on this registration.",
+    tone: "bg-cream-deep text-deep",
+  };
+}
+
+function receiptUrl(invoice: string | null) {
+  if (!invoice) return null;
+  try {
+    const url = new URL(invoice);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+    return url.toString();
+  } catch {
+    return null;
+  }
 }

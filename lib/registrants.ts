@@ -41,6 +41,7 @@ export type RegistrantRecord = {
   discountCode: string | null;
   status: string;
   paymentConfirmation: string | null;
+  invoice: string | null;
 };
 
 export type RegistrationInput = {
@@ -227,6 +228,7 @@ const REGISTRANT_QUERY = /* GraphQL */ `
       discountCode
       status
       paymentConfirmation
+      invoice
       company { name }
     }
   }
@@ -250,6 +252,7 @@ type RawRegistrant = {
     discountCode?: string | null;
     status?: string | null;
     paymentConfirmation?: string | null;
+    invoice?: string | null;
     company?: { name?: string | null } | null;
   } | null;
 };
@@ -279,6 +282,7 @@ export async function getRegistrant(id: string): Promise<RegistrantRecord | null
       discountCode: item.discountCode ?? null,
       status: item.status || "PENDING",
       paymentConfirmation: item.paymentConfirmation ?? null,
+      invoice: item.invoice ?? null,
     };
   } catch (error) {
     console.error("SPS registrant read failed", error);
