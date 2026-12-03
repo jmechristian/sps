@@ -5,7 +5,7 @@ import { RegistrationEmail } from "@/emails/RegistrationEmail";
 import { EVENT, SPS_EVENT_ID } from "@/lib/event";
 import { ATTENDEE_LABELS, TICKET_PRICE, type RegistrationInput } from "@/lib/registrants";
 
-const FROM = "bianca@packagingschool.com";
+const FROM = `"${EVENT.name}" <bianca@packagingschool.com>`;
 const BCC = ["bianca@packagingschool.com", "lars@packagingschool.com"];
 
 const EVENT_START = "20270419T160000Z";
