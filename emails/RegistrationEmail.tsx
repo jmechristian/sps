@@ -61,24 +61,40 @@ export function RegistrationEmail({
   return (
     <Html lang="en">
       <Head>
-        <meta name="color-scheme" content="light only" />
-        <meta name="supported-color-schemes" content="light" />
+        <meta name="color-scheme" content="light dark" />
+        <meta name="supported-color-schemes" content="light dark" />
         <style>{`
-          :root { color-scheme: light only; supported-color-schemes: light; }
-          .sps-header { background-color: #071e36 !important; }
-          .sps-on-dark { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
-          .sps-on-dark-soft { color: #f7f4ef !important; -webkit-text-fill-color: #f7f4ef !important; }
-          .sps-paper { background-color: #ffffff !important; }
-          .sps-ink { color: #111827 !important; -webkit-text-fill-color: #111827 !important; }
-          .sps-muted { color: #4b5563 !important; -webkit-text-fill-color: #4b5563 !important; }
+          :root { color-scheme: light dark; supported-color-schemes: light dark; }
           @media (prefers-color-scheme: dark) {
-            .sps-header { background-color: #071e36 !important; }
-            .sps-on-dark { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
-            .sps-on-dark-soft { color: #f7f4ef !important; -webkit-text-fill-color: #f7f4ef !important; }
-            .sps-paper { background-color: #ffffff !important; color: #111827 !important; }
-            .sps-ink { color: #111827 !important; -webkit-text-fill-color: #111827 !important; }
-            .sps-muted { color: #4b5563 !important; -webkit-text-fill-color: #4b5563 !important; }
+            .sps-paper, .sps-paper > tbody > tr > td { background-color: #ffffff !important; }
+            .sps-paper p, .sps-paper a, .sps-paper span { color: #111827 !important; -webkit-text-fill-color: #111827 !important; }
+            p.sps-muted, .sps-muted { color: #4b5563 !important; -webkit-text-fill-color: #4b5563 !important; }
+            .sps-card, .sps-card > tbody > tr > td { background-color: #f3f4f6 !important; }
+            .sps-header, .sps-paid { background-color: #071e36 !important; }
+            .sps-footer { background-color: #15345e !important; }
+            .sps-header p, .sps-header span,
+            .sps-footer p, .sps-footer span,
+            .sps-paid p, .sps-paid span,
+            p.sps-on-dark {
+              color: #ffffff !important;
+              -webkit-text-fill-color: #ffffff !important;
+            }
+            p.sps-gold, a.sps-gold, .sps-header a.sps-gold, .sps-footer a.sps-gold {
+              color: #f4aa00 !important;
+              -webkit-text-fill-color: #f4aa00 !important;
+            }
+            a.sps-btn, a.sps-btn span { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+            a.sps-btn-orange { background-color: #e54926 !important; }
+            a.sps-btn-navy { background-color: #15345e !important; }
+            a.sps-btn-deep { background-color: #071e36 !important; }
           }
+          [data-ogsc] .sps-paper p { color: #111827 !important; }
+          [data-ogsc] p.sps-on-dark, [data-ogsc] .sps-header p, [data-ogsc] .sps-footer p, [data-ogsc] .sps-paid p { color: #ffffff !important; }
+          [data-ogsc] a.sps-gold, [data-ogsc] p.sps-gold { color: #f4aa00 !important; }
+          [data-ogsb] .sps-paper, [data-ogsb] .sps-paper > tbody > tr > td { background-color: #ffffff !important; }
+          [data-ogsb] .sps-card, [data-ogsb] .sps-card > tbody > tr > td { background-color: #f3f4f6 !important; }
+          [data-ogsb] .sps-header, [data-ogsb] .sps-paid { background-color: #071e36 !important; }
+          [data-ogsb] .sps-footer { background-color: #15345e !important; }
         `}</style>
       </Head>
       <Preview>{`${firstName}, your registration for the Southeastern Packaging Summit has been received`}</Preview>
@@ -89,6 +105,7 @@ export function RegistrationEmail({
           <Section style={{ backgroundColor: GOLD, height: "6px", lineHeight: "6px", fontSize: "0" }}>&nbsp;</Section>
           <Section
             className="sps-header"
+            bgcolor="#071e36"
             style={{
               backgroundColor: DEEP,
               backgroundImage: `url(${HEADER_BG})`,
@@ -100,8 +117,8 @@ export function RegistrationEmail({
             }}
           >
             <Img src={logoUrl} width="56" height="60" alt="Southeastern Packaging Summit" style={{ display: "block", margin: "0 auto 16px" }} />
-            <Text style={{ margin: "0 0 10px", fontSize: "12px", fontWeight: 700, letterSpacing: "2px", textTransform: "uppercase", color: GOLD, ...font }}>
-              <Link href="https://www.packagingschool.com" style={{ color: GOLD, textDecoration: "underline" }}>
+            <Text className="sps-gold" style={{ margin: "0 0 10px", fontSize: "12px", fontWeight: 700, letterSpacing: "2px", textTransform: "uppercase", color: GOLD, ...font }}>
+              <Link className="sps-gold" href="https://www.packagingschool.com" style={{ color: GOLD, textDecoration: "underline" }}>
                 The Packaging School
               </Link>
             </Text>
@@ -110,7 +127,7 @@ export function RegistrationEmail({
               <br />
               Packaging Summit
             </Text>
-            <Text className="sps-on-dark-soft" style={{ margin: 0, fontSize: "14px", lineHeight: "1.5", color: "#f7f4ef", ...font }}>
+            <Text className="sps-on-dark" style={{ margin: 0, fontSize: "14px", lineHeight: "1.5", color: "#ffffff", ...font }}>
               {EVENT.dates}
               <br />
               {EVENT.venue} · Clemson, South Carolina
@@ -125,7 +142,7 @@ export function RegistrationEmail({
             <Text className="sps-muted" style={{ fontSize: "15px", color: "#4b5563", margin: "0 0 24px", lineHeight: "1.5", ...font }}>
               View your dashboard to check the status of your registration. Your receipt is below.
             </Text>
-            <Button href={dashboardUrl} className="sps-on-dark" style={{ backgroundColor: ORANGE, color: "#ffffff", padding: "12px 32px", borderRadius: "6px", fontSize: "14px", fontWeight: 700, textDecoration: "none", ...font }}>
+            <Button href={dashboardUrl} className="sps-btn sps-btn-orange" style={{ backgroundColor: ORANGE, color: "#ffffff", padding: "12px 32px", borderRadius: "6px", fontSize: "14px", fontWeight: 700, textDecoration: "none", ...font }}>
               View Your Dashboard
             </Button>
           </Section>
@@ -157,7 +174,7 @@ export function RegistrationEmail({
             </Row>
 
             <Section style={{ marginTop: "20px" }}>
-              <Section style={{ backgroundColor: GRAY_BG, borderRadius: "6px 6px 0 0", padding: "8px 12px" }}>
+              <Section className="sps-card" style={{ backgroundColor: GRAY_BG, borderRadius: "6px 6px 0 0", padding: "8px 12px" }}>
                 <Row>
                   <Column style={{ width: "50%" }}>
                     <Text style={{ fontSize: "12px", fontWeight: 700, color: MUTED, margin: 0, ...font }}>Item</Text>
@@ -198,7 +215,7 @@ export function RegistrationEmail({
                   </Row>
                 </Section>
               ) : null}
-              <Section className="sps-header" style={{ backgroundColor: DEEP, borderRadius: "0 0 6px 6px", padding: "12px" }}>
+              <Section className="sps-paid" bgcolor="#071e36" style={{ backgroundColor: DEEP, borderRadius: "0 0 6px 6px", padding: "12px" }}>
                 <Row>
                   <Column style={{ width: "50%" }}>
                     <Text className="sps-on-dark" style={{ fontSize: "14px", fontWeight: 700, color: "#ffffff", margin: 0, ...font }}>Paid</Text>
@@ -211,7 +228,7 @@ export function RegistrationEmail({
             </Section>
 
             <Section style={{ textAlign: "center", padding: "20px 0 0" }}>
-              <Button href={dashboardUrl} style={{ backgroundColor: NAVY, color: "#ffffff", padding: "10px 28px", borderRadius: "6px", fontSize: "13px", fontWeight: 700, textDecoration: "none", ...font }}>
+              <Button href={dashboardUrl} className="sps-btn sps-btn-navy" style={{ backgroundColor: NAVY, color: "#ffffff", padding: "10px 28px", borderRadius: "6px", fontSize: "13px", fontWeight: 700, textDecoration: "none", ...font }}>
                 Download Receipt
               </Button>
             </Section>
@@ -223,7 +240,7 @@ export function RegistrationEmail({
 
           <Section style={{ padding: "28px 32px 0" }}>
             <Text style={{ fontSize: "18px", fontWeight: 700, color: DARK, textAlign: "center", margin: "0 0 16px", ...font }}>Event Details &amp; Agenda</Text>
-            <Section style={{ backgroundColor: GRAY_BG, borderRadius: "8px", padding: "20px" }}>
+            <Section className="sps-card" style={{ backgroundColor: GRAY_BG, borderRadius: "8px", padding: "20px" }}>
               <Row>
                 <Column style={{ width: "50%", verticalAlign: "top", paddingRight: "8px" }}>
                   <Text style={{ fontSize: "13px", fontWeight: 700, color: NAVY, margin: "0 0 6px", textTransform: "uppercase", ...font }}>
@@ -247,7 +264,7 @@ export function RegistrationEmail({
               </Row>
             </Section>
             <Section style={{ textAlign: "center", padding: "16px 0 0" }}>
-              <Button href={agendaUrl} style={{ backgroundColor: DEEP, color: "#ffffff", padding: "10px 24px", borderRadius: "6px", fontSize: "13px", fontWeight: 700, textDecoration: "none", ...font }}>
+              <Button href={agendaUrl} className="sps-btn sps-btn-deep" style={{ backgroundColor: DEEP, color: "#ffffff", padding: "10px 24px", borderRadius: "6px", fontSize: "13px", fontWeight: 700, textDecoration: "none", ...font }}>
                 View Agenda
               </Button>
             </Section>
@@ -281,7 +298,7 @@ export function RegistrationEmail({
                 <Text style={{ fontSize: "13px", color: MUTED, margin: "0 0 16px", lineHeight: "1.6", ...font }}>
                   The James F. Martin Inn, on the Madren property, is holding a room block for April 19 and 20. Rates and the booking link are on the travel page. Greenville-Spartanburg (GSP) is about an hour away, with Charlotte and Atlanta as longer options. On-site parking details will be confirmed closer to the summit.
                 </Text>
-                <Button href={travelUrl} style={{ backgroundColor: NAVY, color: "#ffffff", padding: "10px 22px", borderRadius: "6px", fontSize: "13px", fontWeight: 700, textDecoration: "none", ...font }}>
+                <Button href={travelUrl} className="sps-btn sps-btn-navy" style={{ backgroundColor: NAVY, color: "#ffffff", padding: "10px 22px", borderRadius: "6px", fontSize: "13px", fontWeight: 700, textDecoration: "none", ...font }}>
                   Travel Details
                 </Button>
               </Column>
@@ -290,7 +307,7 @@ export function RegistrationEmail({
                 <Text style={{ fontSize: "13px", color: MUTED, margin: "0 0 16px", lineHeight: "1.6", ...font }}>
                   April 19 is the cocktail reception. April 20 is the one-day summit at the Madren Conference Center at Clemson University. All times are Eastern.
                 </Text>
-                <Button href={dashboardUrl} style={{ backgroundColor: NAVY, color: "#ffffff", padding: "10px 22px", borderRadius: "6px", fontSize: "13px", fontWeight: 700, textDecoration: "none", ...font }}>
+                <Button href={dashboardUrl} className="sps-btn sps-btn-navy" style={{ backgroundColor: NAVY, color: "#ffffff", padding: "10px 22px", borderRadius: "6px", fontSize: "13px", fontWeight: 700, textDecoration: "none", ...font }}>
                   View Dashboard
                 </Button>
               </Column>
@@ -309,18 +326,18 @@ export function RegistrationEmail({
             </Text>
           </Section>
 
-          <Section className="sps-header" style={{ backgroundColor: NAVY, padding: "32px", marginTop: "32px", textAlign: "center" }}>
+          <Section className="sps-footer" bgcolor="#15345e" style={{ backgroundColor: NAVY, padding: "32px", marginTop: "32px", textAlign: "center" }}>
             <Text className="sps-on-dark" style={{ fontSize: "22px", fontWeight: 700, color: "#ffffff", margin: "0 0 12px", ...font }}>We&apos;ll see you in Clemson.</Text>
-            <Text className="sps-on-dark-soft" style={{ fontSize: "13px", color: "#f7f4ef", margin: "0 0 4px", lineHeight: "1.6", ...font }}>
+            <Text className="sps-on-dark" style={{ fontSize: "13px", color: "#ffffff", margin: "0 0 4px", lineHeight: "1.6", ...font }}>
               For event details, open your{" "}
-              <Link href={dashboardUrl} style={{ color: GOLD, fontWeight: 700, textDecoration: "underline" }}>
+              <Link className="sps-gold" href={dashboardUrl} style={{ color: GOLD, fontWeight: 700, textDecoration: "underline" }}>
                 registrant dashboard
               </Link>
               .
             </Text>
-            <Text className="sps-on-dark-soft" style={{ fontSize: "13px", color: "#f7f4ef", margin: 0, lineHeight: "1.6", ...font }}>
+            <Text className="sps-on-dark" style={{ fontSize: "13px", color: "#ffffff", margin: 0, lineHeight: "1.6", ...font }}>
               Questions? Contact{" "}
-              <Link href={`mailto:${EVENT.email}`} style={{ color: GOLD, fontWeight: 700, textDecoration: "underline" }}>
+              <Link className="sps-gold" href={`mailto:${EVENT.email}`} style={{ color: GOLD, fontWeight: 700, textDecoration: "underline" }}>
                 {EVENT.email}
               </Link>
               .
