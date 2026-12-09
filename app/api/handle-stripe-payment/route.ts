@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
+import { checkDiscountCode } from "@/lib/discount";
 
 const TICKET_PRICE = 799;
 
@@ -13,6 +14,7 @@ export async function POST(request: Request) {
     amount?: unknown;
     currency?: unknown;
     description?: unknown;
+    coupon?: unknown;
     metadata?: Record<string, unknown>;
   };
   try {
@@ -22,7 +24,14 @@ export async function POST(request: Request) {
   }
 
   const amount = typeof body.amount === "number" ? body.amount : Number(body.amount);
-  if (amount !== TICKET_PRICE) {
+  const coupon = typeof body.coupon === "string" ? body.coupon.trim() : "";
+  let expected = TICKET_PRICE;
+  if (coupon) {
+    const checked = await checkDiscountCode(coupon);
+    if (!checked.ok) return NextResponse.json({ error: checked.error }, { status: 400 });
+    expected = checked.amount;
+  }
+  if (!Number.isInteger(amount) || amount !== expected || expected <= 0) {
     return NextResponse.json({ error: "Amount is required" }, { status: 400 });
   }
 

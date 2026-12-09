@@ -48,10 +48,15 @@ function calendarLinks(dashboardUrl: string) {
 function attendeeLabel(attendeeType: RegistrationInput["attendeeType"]) {
   if (attendeeType === "provider") return ATTENDEE_LABELS.SOLUTIONPROVIDER;
   if (attendeeType === "sponsor") return ATTENDEE_LABELS.SPONSOR;
-  return ATTENDEE_LABELS.OEM;
+  return ATTENDEE_LABELS.BRAND;
 }
 
-async function emailHtml(input: RegistrationInput, id: string, origin: string, track = true) {
+function chargedTotal(input: RegistrationInput, total?: number) {
+  if (!input.coupon) return TICKET_PRICE;
+  return typeof total === "number" ? total : 0;
+}
+
+async function emailHtml(input: RegistrationInput, id: string, origin: string, track = true, total = chargedTotal(input)) {
   const dashboardUrl = `${origin}/registrants/${id}`;
   return render(
     <RegistrationEmail
@@ -64,7 +69,7 @@ async function emailHtml(input: RegistrationInput, id: string, origin: string, t
       attendeeLabel={attendeeLabel(input.attendeeType)}
       registrationLabel={registrationLabel(input.attendeeType)}
       ticketPrice={TICKET_PRICE}
-      total={input.coupon ? 0 : TICKET_PRICE}
+      total={total}
       coupon={input.coupon}
       dashboardUrl={dashboardUrl}
       agendaUrl={`${origin}/agenda`}
@@ -77,14 +82,14 @@ async function emailHtml(input: RegistrationInput, id: string, origin: string, t
   );
 }
 
-function emailText(input: RegistrationInput, id: string, origin: string) {
-  const total = input.coupon ? 0 : TICKET_PRICE;
+function emailText(input: RegistrationInput, id: string, origin: string, total = chargedTotal(input)) {
   const dashboardUrl = `${origin}/registrants/${id}`;
+  const discount = TICKET_PRICE - total;
   return [
     `${input.firstName}, your registration for the ${EVENT.name} has been received and is pending.`,
     `View your dashboard: ${dashboardUrl}`,
     `${registrationLabel(input.attendeeType)}: ${money(TICKET_PRICE)}/ticket`,
-    input.coupon ? `Voucher (${input.coupon}): -${money(TICKET_PRICE)}` : "",
+    input.coupon && discount > 0 ? `Voucher (${input.coupon}): -${money(discount)}` : "",
     `Paid: ${money(total)}${total === TICKET_PRICE ? "/ticket" : ""}`,
     `${EVENT.dates} · ${EVENT.venue}, ${EVENT.address}, ${EVENT.city}`,
   ]
@@ -157,7 +162,7 @@ export async function previewRegistrationEmail(origin: string, discount = false)
   return emailHtml(sample, "preview", origin, false);
 }
 
-export async function sendRegistrationEmail(input: RegistrationInput, id: string, origin: string) {
+export async function sendRegistrationEmail(input: RegistrationInput, id: string, origin: string, total?: number) {
   const client = sesClient();
 
   await client.send(
@@ -170,8 +175,8 @@ export async function sendRegistrationEmail(input: RegistrationInput, id: string
       Message: {
         Subject: { Data: `${EVENT.name} 2027 – Registration Received`, Charset: "UTF-8" },
         Body: {
-          Html: { Data: await emailHtml(input, id, origin), Charset: "UTF-8" },
-          Text: { Data: emailText(input, id, origin), Charset: "UTF-8" },
+          Html: { Data: await emailHtml(input, id, origin, true, chargedTotal(input, total)), Charset: "UTF-8" },
+          Text: { Data: emailText(input, id, origin, chargedTotal(input, total)), Charset: "UTF-8" },
         },
       },
     }),

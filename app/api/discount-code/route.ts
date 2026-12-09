@@ -11,5 +11,5 @@ export async function POST(request: Request) {
 
   const result = await checkDiscountCode(typeof body.code === "string" ? body.code : "");
   if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, amount: result.amount });
 }

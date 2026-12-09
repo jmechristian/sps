@@ -38,7 +38,7 @@ async function RegistrantDashboard({ params }: { params: Promise<{ id: string }>
   const label = ATTENDEE_LABELS[registrant.attendeeType] || registrant.attendeeType;
   const interests = [...registrant.interests];
   if (registrant.otherInterest && !interests.includes(registrant.otherInterest)) interests.push(registrant.otherInterest);
-  const challengeLabel = registrant.attendeeType === "OEM" ? "Packaging challenge" : "Solutions";
+  const challengeLabel = registrant.attendeeType === "BRAND" || registrant.attendeeType === "OEM" ? "Packaging challenge" : "Solutions";
 
   return (
     <div className="mx-auto w-full max-w-6xl px-5 py-16">

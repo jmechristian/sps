@@ -1,6 +1,8 @@
 import { appsyncClient } from "@/lib/appsync";
 import { SPS_EVENT_ID } from "@/lib/event";
 
+const TICKET_PRICE = 799;
+
 const QUERY = /* GraphQL */ `
   query SPSCodes($eventId: ID!, $nextToken: String) {
     aPSCodesByEventId(eventId: $eventId, limit: 200, nextToken: $nextToken) {
@@ -9,15 +11,24 @@ const QUERY = /* GraphQL */ `
         code
         limit
         used
+        amount
       }
       nextToken
     }
   }
 `;
 
+type CodeRecord = {
+  id: string;
+  code?: string | null;
+  limit?: number | null;
+  used?: number | null;
+  amount?: number | null;
+};
+
 type CodePage = {
   aPSCodesByEventId?: {
-    items?: Array<{ id: string; code?: string | null; limit?: number | null; used?: number | null } | null> | null;
+    items?: Array<CodeRecord | null> | null;
     nextToken?: string | null;
   } | null;
 };
@@ -30,7 +41,15 @@ export function normalizeDiscountCode(code: string) {
     .toLowerCase();
 }
 
-type DiscountMatch = { id: string; code: string; limit: number | null; used: number };
+type DiscountMatch = { id: string; code: string; limit: number | null; used: number; amount: number };
+
+function dueAmount(amount: number | null | undefined): { ok: true; amount: number } | { ok: false; error: string } {
+  if (amount == null) return { ok: true, amount: 0 };
+  if (!Number.isInteger(amount) || amount < 0 || amount > TICKET_PRICE) {
+    return { ok: false, error: "This code does not have a valid amount." };
+  }
+  return { ok: true, amount };
+}
 
 async function findDiscountCode(raw: string): Promise<{ ok: true; match: DiscountMatch } | { ok: false; error: string }> {
   const normalized = normalizeDiscountCode(raw);
@@ -54,7 +73,9 @@ async function findDiscountCode(raw: string): Promise<{ ok: true; match: Discoun
         if (match.limit != null && used + 1 > match.limit) {
           return { ok: false, error: `This code has reached its usage limit (${used}/${match.limit} used)` };
         }
-        return { ok: true, match: { id: match.id, code: match.code || raw.trim(), limit: match.limit ?? null, used } };
+        const priced = dueAmount(match.amount);
+        if (!priced.ok) return priced;
+        return { ok: true, match: { id: match.id, code: match.code || raw.trim(), limit: match.limit ?? null, used, amount: priced.amount } };
       }
       nextToken = page?.nextToken || null;
     } while (nextToken);
@@ -66,10 +87,10 @@ async function findDiscountCode(raw: string): Promise<{ ok: true; match: Discoun
   }
 }
 
-export async function checkDiscountCode(raw: string): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function checkDiscountCode(raw: string): Promise<{ ok: true; amount: number; code: string } | { ok: false; error: string }> {
   const found = await findDiscountCode(raw);
   if (!found.ok) return found;
-  return { ok: true };
+  return { ok: true, amount: found.match.amount, code: found.match.code };
 }
 
 const CODE_READ = /* GraphQL */ `

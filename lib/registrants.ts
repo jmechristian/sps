@@ -7,7 +7,7 @@ import { SPS_EVENT_ID } from "@/lib/event";
 export const TICKET_PRICE = 799;
 
 const ATTENDEE_TYPES = {
-  brand: "OEM",
+  brand: "BRAND",
   provider: "SOLUTIONPROVIDER",
   sponsor: "SPONSOR",
 } as const;
@@ -15,6 +15,7 @@ const ATTENDEE_TYPES = {
 export type RegistrationAttendee = keyof typeof ATTENDEE_TYPES;
 
 export const ATTENDEE_LABELS: Record<string, string> = {
+  BRAND: "Brand owners / packaging engineers / procurement",
   OEM: "Brand owners / packaging engineers / procurement",
   SOLUTIONPROVIDER: "Solution provider",
   SPONSOR: "Sponsor",
@@ -140,13 +141,13 @@ async function companyIdFor(name: string) {
   return created.createAPSCompany?.id ?? null;
 }
 
-async function paidIntent(paymentIntentId: string) {
+async function paidIntent(paymentIntentId: string, expectedAmount: number) {
   const secret = process.env.STRIPE_SECRET_KEY;
   if (!secret) throw new Error("Card checkout is not configured.");
   const stripe = new Stripe(secret);
   const intent = await stripe.paymentIntents.retrieve(paymentIntentId);
   const complete = intent.status === "succeeded" || intent.status === "processing" || intent.status === "requires_capture";
-  if (!complete || intent.amount !== TICKET_PRICE * 100 || intent.currency !== "usd") {
+  if (!complete || intent.amount !== expectedAmount * 100 || intent.currency !== "usd") {
     throw new Error("Payment was not completed.");
   }
   return intent.id;
@@ -163,13 +164,13 @@ export async function createRegistration(input: RegistrationInput) {
     const checked = await checkDiscountCode(input.coupon);
     if (!checked.ok) return { ok: false as const, status: 400, error: checked.error };
     discountCode = input.coupon;
-    totalAmount = 0;
+    totalAmount = checked.amount;
   }
 
   let paymentConfirmation: string | null = null;
   if (totalAmount > 0) {
     if (!input.paymentIntentId) return { ok: false as const, status: 400, error: "Payment was not completed." };
-    paymentConfirmation = await paidIntent(input.paymentIntentId);
+    paymentConfirmation = await paidIntent(input.paymentIntentId, totalAmount);
   }
 
   const companyId = await companyIdFor(input.company);
@@ -206,7 +207,7 @@ export async function createRegistration(input: RegistrationInput) {
     const consumed = await consumeDiscountCode(input.coupon);
     if (!consumed.ok) console.error("SPS discount code was not counted", consumed.error);
   }
-  return { ok: true as const, id };
+  return { ok: true as const, id, totalAmount };
 }
 
 const REGISTRANT_QUERY = /* GraphQL */ `

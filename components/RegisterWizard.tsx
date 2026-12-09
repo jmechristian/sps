@@ -96,6 +96,7 @@ export function RegisterWizard() {
   const [form, setForm] = useState(empty);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [discountApplied, setDiscountApplied] = useState(false);
+  const [discountAmount, setDiscountAmount] = useState<number | null>(null);
   const [checkingCode, setCheckingCode] = useState(false);
   const [paymentIntentId, setPaymentIntentId] = useState<string | null>(null);
   const [covered, setCovered] = useState(false);
@@ -104,7 +105,7 @@ export function RegisterWizard() {
   const [saveError, setSaveError] = useState("");
   const savingRef = useRef(false);
   const checkedOut = Boolean(paymentIntentId) || covered;
-  const amountDue = discountApplied ? 0 : price;
+  const amountDue = discountApplied ? (discountAmount ?? 0) : price;
 
   const selected = attendeeTypes.find((type) => type.id === form.attendeeType) ?? attendeeTypes[0];
 
@@ -165,7 +166,10 @@ export function RegisterWizard() {
 
   function changeCoupon(value: string) {
     update("coupon", value);
-    if (discountApplied) setDiscountApplied(false);
+    if (discountApplied) {
+      setDiscountApplied(false);
+      setDiscountAmount(null);
+    }
     setErrors((current) => {
       if (!current.coupon) return current;
       const next = { ...current };
@@ -188,12 +192,14 @@ export function RegisterWizard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ code: form.coupon }),
       });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) {
+      const data = (await response.json()) as { error?: string; amount?: number };
+      if (!response.ok || typeof data.amount !== "number") {
         setDiscountApplied(false);
+        setDiscountAmount(null);
         setErrors((current) => ({ ...current, coupon: data.error || "Invalid voucher code" }));
         return;
       }
+      setDiscountAmount(data.amount);
       setDiscountApplied(true);
       setForm((current) => ({ ...current, coupon: current.coupon.trim() }));
       setErrors((current) => {
@@ -204,6 +210,7 @@ export function RegisterWizard() {
       });
     } catch {
       setDiscountApplied(false);
+      setDiscountAmount(null);
       setErrors((current) => ({ ...current, coupon: "Could not check that code. Try again." }));
     } finally {
       setCheckingCode(false);
@@ -213,6 +220,7 @@ export function RegisterWizard() {
   function removeDiscount() {
     if (checkedOut) return;
     setDiscountApplied(false);
+    setDiscountAmount(null);
     update("coupon", "");
   }
 
@@ -372,13 +380,13 @@ export function RegisterWizard() {
             <div className="rounded-2xl bg-cream px-5 py-5">
               <div className="flex items-baseline justify-between gap-4">
                 <p className="text-deep">Registration</p>
-                {discountApplied ? (
+                {discountApplied && amountDue < price ? (
                   <p className="font-display text-2xl font-semibold text-navy">
                     <span className="mr-3 text-lg font-medium text-navy/40 line-through">{ticketLabel}</span>
-                    $0
+                    ${amountDue.toLocaleString("en-US")}
                   </p>
                 ) : (
-                  <p className="font-display text-2xl font-semibold text-navy">{ticketLabel}</p>
+                  <p className="font-display text-2xl font-semibold text-navy">{amountDue === price ? ticketLabel : `$${amountDue.toLocaleString("en-US")}`}</p>
                 )}
               </div>
               {discountApplied && <p className="mt-2 text-base text-navy/70">Voucher ({form.coupon})</p>}
@@ -410,7 +418,7 @@ export function RegisterWizard() {
                 )}
               </div>
               {errors.coupon && <p className="mt-2 text-base text-orange">{errors.coupon}</p>}
-              {discountApplied && <p className="mt-2 text-base text-navy">Code applied. Registration is $0.</p>}
+              {discountApplied && <p className="mt-2 text-base text-navy">Code applied. Registration is {amountDue === price ? ticketLabel : `$${amountDue.toLocaleString("en-US")}`}.</p>}
             </div>
             <label className="flex items-start gap-3 text-navy/80">
               <input
@@ -431,6 +439,7 @@ export function RegisterWizard() {
             <RegistrationCheckout
               key={amountDue}
               amount={amountDue}
+              coupon={discountApplied ? form.coupon : ""}
               payer={{
                 firstName: form.firstName,
                 lastName: form.lastName,
@@ -618,10 +627,10 @@ function Confirmation({
               </div>
               <div className="space-y-1 border-t border-navy/10 bg-cream px-4 py-3 text-base">
                 <div className="flex justify-between"><span>Subtotal</span><span>{ticketLabel}</span></div>
-                {discountCode && (
+                {discountCode && amountDue < price && (
                   <div className="flex justify-between">
                     <span>Voucher ({discountCode})</span>
-                    <span>-${price}</span>
+                    <span>-${(price - amountDue).toLocaleString("en-US")}</span>
                   </div>
                 )}
                 <div className="flex justify-between border-t border-navy/10 pt-2 font-semibold text-deep">

@@ -19,6 +19,7 @@ export type CheckoutPayer = {
 
 export function RegistrationCheckout({
   amount,
+  coupon,
   payer,
   locked,
   accepted,
@@ -27,6 +28,7 @@ export function RegistrationCheckout({
   onPaid,
 }: {
   amount: number;
+  coupon?: string;
   payer: CheckoutPayer;
   locked: boolean;
   accepted: boolean;
@@ -72,6 +74,7 @@ export function RegistrationCheckout({
         body: JSON.stringify({
           amount,
           currency: "usd",
+          coupon: coupon || "",
           description: `SPS Registration ${payer.lastName} -- ${payer.attendeeType}`,
           metadata: {
             firstName: payer.firstName,

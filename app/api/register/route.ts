@@ -17,7 +17,7 @@ export async function POST(request: Request) {
     const result = await createRegistration(input);
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status });
     try {
-      await sendRegistrationEmail(input, result.id, new URL(request.url).origin);
+      await sendRegistrationEmail(input, result.id, new URL(request.url).origin, result.totalAmount);
     } catch (error) {
       console.error("SPS registration email failed", error);
     }

@@ -200,7 +200,7 @@ export function RegistrationEmail({
                   </Column>
                 </Row>
               </Section>
-              {coupon ? (
+              {coupon && total < ticketPrice ? (
                 <Section style={{ padding: "10px 12px", borderBottom: `1px solid ${GRAY_BORDER}` }}>
                   <Row>
                     <Column style={{ width: "50%" }}>
@@ -210,7 +210,7 @@ export function RegistrationEmail({
                       <Text style={{ fontSize: "13px", color: DARK, margin: 0, ...font }}>1</Text>
                     </Column>
                     <Column style={{ width: "25%", textAlign: "right" }}>
-                      <Text style={{ fontSize: "13px", color: DARK, margin: 0, ...font }}>-{money(ticketPrice)}</Text>
+                      <Text style={{ fontSize: "13px", color: DARK, margin: 0, ...font }}>-{money(ticketPrice - total)}</Text>
                     </Column>
                   </Row>
                 </Section>
