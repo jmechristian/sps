@@ -29,10 +29,10 @@ export function ProblemCycle({ steps }: { steps: ProblemStep[] }) {
     <div>
       <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div>
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-orange">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-orange">
             From the <SchoolLink className="underline decoration-orange/40 underline-offset-4 hover:text-orange-deep" /> team
           </p>
-          <h2 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-balance text-deep sm:text-5xl">
+          <h2 className="mt-3 max-w-3xl text-4xl font-extrabold tracking-tight text-balance text-deep md:text-5xl">
             Built for the packaging problem you already have.
           </h2>
           <p className="mt-4 max-w-2xl text-xl leading-snug text-deep/75">
@@ -53,8 +53,8 @@ export function ProblemCycle({ steps }: { steps: ProblemStep[] }) {
               <div className="absolute inset-0 bg-[linear-gradient(145deg,#071e36_0%,#15345e_55%,#e54926_150%)]">
                 <div className="absolute inset-0 opacity-30 [background-image:linear-gradient(rgba(247,244,239,0.2)_1px,transparent_1px),linear-gradient(90deg,rgba(247,244,239,0.2)_1px,transparent_1px)] [background-size:28px_28px]" />
                 <div className="absolute inset-0 flex flex-col justify-end p-6">
-                  <p className="font-display text-5xl font-semibold tracking-tight text-cream">0{active + 1}</p>
-                  <p className="mt-2 font-display text-lg font-semibold text-cream">{step.title}</p>
+                  <p className="text-5xl font-semibold tracking-tight text-cream">0{active + 1}</p>
+                  <p className="mt-2 text-lg font-semibold text-cream">{step.title}</p>
                 </div>
               </div>
             )}
@@ -82,8 +82,8 @@ export function ProblemCycle({ steps }: { steps: ProblemStep[] }) {
                   transition={reduce ? { duration: 0 } : { duration: ROTATE_MS / 1000, ease: "linear" }}
                 />
               )}
-              <p className={`font-display text-sm font-bold ${selected ? "text-gold" : "text-orange"}`}>0{index + 1}</p>
-              <h3 className="mt-3 font-display text-2xl font-semibold tracking-tight">{item.title}</h3>
+              <p className={`text-sm font-bold ${selected ? "text-gold" : "text-orange"}`}>0{index + 1}</p>
+              <h3 className="mt-3 text-2xl font-semibold tracking-tight">{item.title}</h3>
               <p className={`mt-2 leading-snug ${selected ? "text-cream/75" : "text-deep/75"}`}>{item.body}</p>
             </button>
           );

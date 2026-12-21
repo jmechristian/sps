@@ -1,68 +1,86 @@
-import Image from "next/image";
+import Link from "next/link";
 import type { Speaker, Sponsor } from "@/lib/appsync";
-import { Reveal } from "./Reveal";
+import { Eyebrow } from "@/components/Blocks";
 
 export function People({ speakers, sponsors }: { speakers: Speaker[]; sponsors: Sponsor[] }) {
-  if (speakers.length === 0 && sponsors.length === 0) return null;
+  const featured = speakers[0];
 
   return (
-    <section className="mx-auto max-w-6xl px-5 py-24">
-      {speakers.length > 0 && (
-        <Reveal>
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-orange">Speakers</p>
-          <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-deep">On the program</h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {speakers.map((speaker) => (
-              <li key={speaker.id} className="rounded-2xl border border-navy/10 bg-paper p-5">
-                <div className="flex items-center gap-4">
-                  {speaker.photo ? (
-                    <Image src={speaker.photo} alt="" width={56} height={56} unoptimized className="h-14 w-14 rounded-full object-cover" />
-                  ) : (
-                    <div className="grid h-14 w-14 place-items-center rounded-full bg-navy font-display text-sm font-semibold text-cream">
-                      {speaker.name.slice(0, 1)}
-                    </div>
-                  )}
-                  <div>
-                    <p className="font-display text-lg font-semibold tracking-tight">{speaker.name}</p>
-                    <p className="text-navy/70">
-                      {[speaker.jobTitle, speaker.company].filter(Boolean).join(", ")}
-                    </p>
-                  </div>
-                </div>
-                {speaker.presentationTitle && (
-                  <p className="mt-4 leading-snug text-deep/80">{speaker.presentationTitle}</p>
-                )}
+    <section className="section white">
+      <div className="wrap grid-2">
+        <div>
+          <Eyebrow>A few voices. A broader perspective.</Eyebrow>
+          <h2>
+            Ideas that inform
+            <br />
+            the work.
+          </h2>
+          <p className="lead">Featured conversations add context to a day built around your packaging, your choices, and your connections.</p>
+        </div>
+        {featured ? (
+          <div className="speaker-feature">
+            <div className="initials" aria-hidden="true">
+              {featured.name
+                .split(/\s+/)
+                .map((part) => part[0])
+                .slice(0, 2)
+                .join("")}
+            </div>
+            <div>
+              <span className="badge">Announced speaker</span>
+              <h3>{featured.name}</h3>
+              <p>
+                {[featured.jobTitle, featured.company].filter(Boolean).map((line, index) => (
+                  <span key={line}>
+                    {index > 0 ? <br /> : null}
+                    {line}
+                  </span>
+                ))}
+              </p>
+              {featured.presentationTitle ? <div className="speaker-topic">{featured.presentationTitle}</div> : null}
+              <div className="actions">
+                <Link href="/agenda" className="text-link">
+                  See the full program
+                </Link>
+              </div>
+            </div>
+          </div>
+        ) : (
+          <div className="speaker-feature">
+            <div className="initials" aria-hidden="true">
+              KB
+            </div>
+            <div>
+              <span className="badge">Announced speaker</span>
+              <h3>Kevin Brong</h3>
+              <p>
+                VP Packaging Engineering
+                <br />
+                Newell Brands
+              </p>
+              <div className="speaker-topic">Human-Led. AI-Enhanced.</div>
+              <p style={{ marginTop: 13 }}>Exploring new possibilities in packaging innovation.</p>
+              <div className="actions">
+                <Link href="/agenda" className="text-link">
+                  See the full program
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+      {sponsors.length > 0 ? (
+        <div className="wrap" style={{ marginTop: 48 }}>
+          <Eyebrow>Sponsors</Eyebrow>
+          <ul className="grid-4" style={{ listStyle: "none", padding: 0 }}>
+            {sponsors.map((sponsor) => (
+              <li key={sponsor.id} className="travel-box" style={{ display: "grid", placeItems: "center", minHeight: 112 }}>
+                {sponsor.logo ? <img src={sponsor.logo} alt={sponsor.name} style={{ maxHeight: 48, width: "auto" }} /> : <span>{sponsor.name}</span>}
               </li>
             ))}
           </ul>
-        </Reveal>
-      )}
-      {sponsors.length > 0 && (
-        <Reveal className="mt-14">
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.2em] text-orange">Sponsors</p>
-          <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight text-deep">In the room</h2>
-          <ul className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {sponsors.map((sponsor) => {
-              const inner = sponsor.logo ? (
-                <Image src={sponsor.logo} alt={sponsor.name} width={160} height={48} unoptimized className="max-h-12 w-auto object-contain" />
-              ) : (
-                <span className="font-display text-sm font-semibold tracking-tight text-navy">{sponsor.name}</span>
-              );
-              return (
-                <li key={sponsor.id} className="grid h-28 place-items-center rounded-2xl border border-navy/10 bg-paper px-4">
-                  {sponsor.website ? (
-                    <a href={sponsor.website} className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange">
-                      {inner}
-                    </a>
-                  ) : (
-                    inner
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </Reveal>
-      )}
+        </div>
+      ) : null}
     </section>
   );
 }

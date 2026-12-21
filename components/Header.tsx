@@ -2,108 +2,154 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { Icon } from "@/components/Icon";
 import { Logo } from "./Logo";
 
-const links = [
-  { href: "/agenda", label: "Agenda" },
-  { href: "/travel", label: "Travel" },
-  { href: "/faq", label: "FAQ" },
-  { href: "/speak", label: "Speak" },
-  { href: "/sponsor", label: "Sponsor" },
+type NavLink = {
+  href: string;
+  label: string;
+  active?: string[];
+  children?: { href: string; label: string }[];
+};
+
+const links: NavLink[] = [
+  {
+    href: "/workshops",
+    label: "Workshops",
+    active: ["/workshops", "/my-summit"],
+    children: [
+      { href: "/workshops#catalog", label: "Explore all workshops" },
+      { href: "/my-summit", label: "My Summit planner" },
+      { href: "/workshops#what-to-bring", label: "What to bring" },
+    ],
+  },
+  { href: "/ecosystem", label: "Campus & Tours", active: ["/ecosystem"] },
+  {
+    href: "/people",
+    label: "People & Suppliers",
+    active: ["/people", "/suppliers", "/map", "/sponsor", "/speak"],
+    children: [
+      { href: "/map", label: "Regional map" },
+      { href: "/suppliers", label: "Packaging capabilities" },
+      { href: "/sponsor", label: "Sponsor" },
+      { href: "/speak", label: "Lead a workshop" },
+    ],
+  },
+  { href: "/agenda", label: "Agenda", active: ["/agenda"] },
+  {
+    href: "/travel",
+    label: "Plan Your Visit",
+    active: ["/travel", "/faq"],
+    children: [
+      { href: "/travel#hotel", label: "Hotel & room block" },
+      { href: "/travel#getting-here", label: "Directions & parking" },
+      { href: "/faq", label: "FAQs" },
+    ],
+  },
 ];
+
+function isActive(pathname: string, item: NavLink) {
+  const paths = item.active ?? [item.href];
+  return paths.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+}
 
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  return <HeaderView pathname={pathname} open={open} setOpen={setOpen} />;
+  const [expanded, setExpanded] = useState<string | null>(null);
+  return <HeaderView pathname={pathname} open={open} setOpen={setOpen} expanded={expanded} setExpanded={setExpanded} />;
 }
 
 export function HeaderFallback() {
-  return <HeaderView pathname="" open={false} setOpen={() => {}} />;
+  return <HeaderView pathname="" open={false} setOpen={() => {}} expanded={null} setExpanded={() => {}} />;
 }
 
 function HeaderView({
   pathname,
   open,
   setOpen,
+  expanded,
+  setExpanded,
 }: {
   pathname: string;
   open: boolean;
   setOpen: (value: boolean | ((value: boolean) => boolean)) => void;
+  expanded: string | null;
+  setExpanded: (value: string | null) => void;
 }) {
+  useEffect(() => {
+    setOpen(false);
+    setExpanded(null);
+  }, [pathname, setOpen, setExpanded]);
+
+  useEffect(() => {
+    document.body.classList.toggle("menu-open", open);
+    return () => document.body.classList.remove("menu-open");
+  }, [open]);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-deep/90 text-cream backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-5">
-        <Logo />
-        <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary">
-          {links.map((link) => {
-            const active = pathname === link.href;
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`relative font-display text-sm font-semibold tracking-wide transition hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold ${active ? "text-gold" : "text-cream/85"}`}
-              >
-                {link.label}
-                {active && (
-                  <motion.span
-                    layoutId="nav-underline"
-                    className="absolute -bottom-2 left-0 h-0.5 w-full bg-orange"
-                  />
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="flex items-center gap-3">
-          <Link
-            href="/register"
-            className="rounded-full bg-orange px-4 py-2 font-display text-sm font-semibold tracking-wide text-white transition hover:bg-orange-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold active:scale-[0.98]"
-          >
+    <>
+      <a href="#main" className="skip">
+        Skip to content
+      </a>
+      <div className="utility">
+        <div className="wrap">
+          <span>
+            APRIL 19–20, 2027 <span className="location-short">&nbsp; / &nbsp; CLEMSON, SOUTH CAROLINA</span>
+          </span>
+        </div>
+      </div>
+      <header className="site-header">
+        <div className="wrap header-inner">
+          <Logo />
+          <nav id="site-nav" className={`site-nav${open ? " open" : ""}`} aria-label="Main navigation">
+            {links.map((link, index) => (
+              <div key={link.href} className={`nav-item${isActive(pathname, link) ? " is-active" : ""}`}>
+                <Link className="nav-label" href={link.href} aria-current={pathname === link.href ? "page" : undefined} onClick={() => setOpen(false)}>
+                  {link.label}
+                </Link>
+                {link.children ? (
+                  <>
+                    <button
+                      className="nav-expand"
+                      type="button"
+                      aria-label={`Show ${link.label} links`}
+                      aria-expanded={expanded === link.href}
+                      aria-controls={`subnav-${index}`}
+                      onClick={() => setExpanded(expanded === link.href ? null : link.href)}
+                    >
+                      <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="m4 6 4 4 4-4" />
+                      </svg>
+                    </button>
+                    <div className="nav-submenu" id={`subnav-${index}`} hidden={expanded !== link.href}>
+                      {link.children.map((child) => (
+                        <Link key={child.href} href={child.href} onClick={() => setOpen(false)}>
+                          {child.label}
+                        </Link>
+                      ))}
+                    </div>
+                  </>
+                ) : null}
+              </div>
+            ))}
+          </nav>
+          <Link href="/register" className="btn btn-primary btn-small header-register">
             Register
           </Link>
           <button
+            className="menu-toggle"
             type="button"
-            className="grid h-10 w-10 place-items-center rounded-full border border-white/15 lg:hidden"
+            aria-label={open ? "Close navigation" : "Open navigation"}
             aria-expanded={open}
-            aria-controls="mobile-nav"
+            aria-controls="site-nav"
             onClick={() => setOpen((value) => !value)}
           >
-            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
-            <span className="flex w-4 flex-col gap-1.5">
-              <span className={`h-px w-full bg-cream transition ${open ? "translate-y-[3.5px] rotate-45" : ""}`} />
-              <span className={`h-px w-full bg-cream transition ${open ? "-translate-y-[3.5px] -rotate-45" : ""}`} />
-            </span>
+            <Icon name={open ? "close" : "menu"} />
           </button>
         </div>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.nav
-            id="mobile-nav"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            className="overflow-hidden border-t border-white/10 lg:hidden"
-            aria-label="Mobile"
-          >
-            <div className="flex flex-col px-5 py-3">
-              {links.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={() => setOpen(false)}
-                  className="border-b border-white/10 py-3 font-display text-sm font-semibold tracking-wide text-cream last:border-0"
-                >
-                  {link.label}
-                </Link>
-              ))}
-            </div>
-          </motion.nav>
-        )}
-      </AnimatePresence>
-    </header>
+      </header>
+    </>
   );
 }

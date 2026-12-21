@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
+import { CheckList, Eyebrow } from "@/components/Blocks";
+import { Icon } from "@/components/Icon";
 import { RegistrationCheckout } from "@/components/RegistrationCheckout";
-import { fieldClass, labelClass } from "@/lib/styles";
+import { EVENT } from "@/lib/event";
+import { readStoredPlan, rememberRegistrant } from "@/lib/summit-plan";
 
-const formFieldClass = fieldClass.replace("text-xl", "text-lg");
-
-const steps = ["Contact", "Interests", "Payment", "Confirmation"];
+const steps = ["About you", "Your goals", "Payment", "Confirmation"];
 const price = 799;
 const ticketLabel = `$${price.toLocaleString("en-US")}/ticket`;
 
@@ -255,10 +256,12 @@ export function RegisterWizard() {
           coupon: discountApplied ? form.coupon : "",
           terms: form.terms,
           paymentIntentId: intentId,
+          summitPlan: readStoredPlan(),
         }),
       });
       const data = (await response.json()) as { id?: string; error?: string };
       if (!response.ok || !data.id) throw new Error(data.error || "Could not save the registration.");
+      rememberRegistrant(data.id);
       setRegistrantId(data.id);
       setStep(3);
     } catch (error) {
@@ -270,172 +273,169 @@ export function RegisterWizard() {
   }
 
   return (
-    <div className="rounded-3xl border border-navy/10 bg-paper p-5 text-lg md:p-8">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <p className="font-display text-sm font-semibold uppercase tracking-[0.16em] text-navy/60">Southeastern Packaging Summit</p>
-        <p className="font-display text-3xl font-semibold tracking-tight text-navy">{amountDue === price ? ticketLabel : `$${amountDue.toLocaleString("en-US")}`}</p>
-      </div>
-      <ol className="mt-6 grid gap-2 sm:grid-cols-4">
-        {steps.map((label, index) => {
-          const active = index === step;
-          const done = index < step;
-          return (
-            <li key={label}>
-              <button
-                type="button"
-                onClick={() => {
-                  if (index < step) setStep(index);
-                }}
-                className={`flex w-full items-center gap-3 rounded-2xl px-3 py-3 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange ${active ? "bg-navy text-cream" : "bg-cream text-navy hover:bg-cream-deep"}`}
-              >
-                <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-full font-display text-xs font-bold ${active ? "bg-orange text-white" : done ? "bg-navy text-cream" : "bg-white text-navy"}`}>
-                  {index + 1}
-                </span>
-                <span className="font-display text-xs font-semibold uppercase tracking-[0.08em]">{label}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+    <div className="form-layout">
+      <div className="form-panel">
+        <div className="form-steps" aria-label="Registration progress">
+          {steps.map((label, index) => (
+            <button
+              key={label}
+              type="button"
+              className={`form-step${index === step ? " active" : ""}`}
+              onClick={() => {
+                if (index < step && !registrantId) setStep(index);
+              }}
+            >
+              <b>{index + 1}</b>
+              {label}
+            </button>
+          ))}
+        </div>
 
-      <div className="mt-8">
         {step === 0 && (
-          <div className="grid gap-5 md:grid-cols-2">
-            <Field label="First name" value={form.firstName} error={errors.firstName} onChange={(value) => update("firstName", value)} />
-            <Field label="Last name" value={form.lastName} error={errors.lastName} onChange={(value) => update("lastName", value)} />
-            <Field label="Email address" type="email" value={form.email} error={errors.email} onChange={(value) => update("email", value)} />
-            <Field label="Phone number" type="tel" value={form.phone} error={errors.phone} onChange={(value) => update("phone", value)} />
-            <Field label="Company name" value={form.company} error={errors.company} onChange={(value) => update("company", value)} />
-            <Field label="Job title" value={form.jobTitle} error={errors.jobTitle} onChange={(value) => update("jobTitle", value)} />
-            <fieldset className="md:col-span-2">
-              <legend className={labelClass}>Attendee type</legend>
-              <div className="grid gap-2">
-                {attendeeTypes.map((type) => (
-                  <label key={type.id} className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 transition ${form.attendeeType === type.id ? "border-orange bg-orange/5" : "border-navy/15 hover:border-navy/40"}`}>
-                    <input
-                      type="radio"
-                      name="attendeeType"
-                      checked={form.attendeeType === type.id}
-                      onChange={() => update("attendeeType", type.id)}
-                      className="mt-1 accent-orange"
-                    />
-                    <span>
-                      <span className="block text-deep">{type.label}</span>
-                      {type.limit ? <span className="mt-1 block text-base text-navy/60">{type.limit}</span> : null}
-                    </span>
-                  </label>
-                ))}
+          <div>
+            <h2>Let’s start with you.</h2>
+            <p className="small text-muted">Required fields are marked *.</p>
+            <div className="form-grid">
+              <Field label="First name *" value={form.firstName} error={errors.firstName} onChange={(value) => update("firstName", value)} />
+              <Field label="Last name *" value={form.lastName} error={errors.lastName} onChange={(value) => update("lastName", value)} />
+              <Field label="Email address *" type="email" value={form.email} error={errors.email} onChange={(value) => update("email", value)} />
+              <Field label="Phone number *" type="tel" value={form.phone} error={errors.phone} onChange={(value) => update("phone", value)} />
+              <Field label="Company name *" value={form.company} error={errors.company} onChange={(value) => update("company", value)} />
+              <Field label="Job title *" value={form.jobTitle} error={errors.jobTitle} onChange={(value) => update("jobTitle", value)} />
+              <div className="field full">
+                <label htmlFor="attendee-type">I’m attending as *</label>
+                <select id="attendee-type" value={form.attendeeType} onChange={(event) => update("attendeeType", event.target.value as AttendeeType)}>
+                  {attendeeTypes.map((type) => (
+                    <option key={type.id} value={type.id}>
+                      {type.label}
+                    </option>
+                  ))}
+                </select>
               </div>
-            </fieldset>
-            {form.attendeeType === "brand" && (
-              <TextArea
-                label={brandPrompt}
-                value={form.challenge}
-                error={errors.challenge}
-                onChange={(value) => update("challenge", value)}
-              />
+            </div>
+            <p className="small text-muted" style={{ marginTop: 20 }}>
+              Current policy: one registration per solution provider company; up to three per sponsoring company.
+            </p>
+            {form.attendeeType === "brand" ? (
+              <div className="form-grid">
+                <TextArea label={brandPrompt} value={form.challenge} error={errors.challenge} onChange={(value) => update("challenge", value)} />
+              </div>
+            ) : (
+              <div className="form-grid">
+                <TextArea label={solutionPrompt} value={form.solution} error={errors.solution} onChange={(value) => update("solution", value)} />
+              </div>
             )}
-            {form.attendeeType !== "brand" && (
-              <TextArea
-                label={solutionPrompt}
-                value={form.solution}
-                error={errors.solution}
-                onChange={(value) => update("solution", value)}
-              />
-            )}
+            <div className="form-foot">
+              <button type="button" className="btn btn-primary" onClick={continueStep}>
+                Continue to my goals
+              </button>
+            </div>
           </div>
         )}
 
         {step === 1 && (
-          <fieldset>
-            <legend className={labelClass}>Interest areas</legend>
-            <div className="grid items-start gap-2 sm:grid-cols-2">
-              {interests.map((item) => (
-                <label key={item} className={`flex h-fit cursor-pointer items-start gap-3 self-start rounded-xl border px-4 py-3 transition ${form.interests.includes(item) ? "border-orange bg-orange/5" : "border-navy/15 hover:border-navy/40"}`}>
-                  <input
-                    type="checkbox"
-                    checked={form.interests.includes(item)}
-                    onChange={() => toggleInterest(item)}
-                    className="mt-1 accent-orange"
-                  />
-                  {item}
-                </label>
-              ))}
-            </div>
+          <div>
+            <h2>
+              What would make
+              <br />
+              the trip worthwhile?
+            </h2>
+            <fieldset style={{ border: 0, padding: 0, margin: "25px 0 0" }}>
+              <legend className="small" style={{ fontWeight: 650 }}>
+                Interest areas
+              </legend>
+              <div className="interests-grid">
+                {interests.map((item) => (
+                  <label key={item} className="interest-option">
+                    <input type="checkbox" checked={form.interests.includes(item)} onChange={() => toggleInterest(item)} />
+                    <span>{item}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             {form.interests.includes(otherInterest) && (
-              <div className="mt-4">
-                <Field
-                  label="Please describe"
-                  value={form.otherInterest}
-                  error={errors.otherInterest}
-                  onChange={(value) => update("otherInterest", value)}
-                />
+              <div className="form-grid">
+                <Field label="Please describe" value={form.otherInterest} error={errors.otherInterest} onChange={(value) => update("otherInterest", value)} full />
               </div>
             )}
-          </fieldset>
+            <div className="form-foot actions">
+              <button type="button" className="btn btn-outline" onClick={() => setStep(0)}>
+                Back
+              </button>
+              <button type="button" className="btn btn-primary" onClick={continueStep}>
+                Continue to payment
+              </button>
+            </div>
+          </div>
         )}
 
         {step === 2 && (
-          <div className="grid gap-5">
-            <div className="rounded-2xl bg-cream px-5 py-5">
-              <div className="flex items-baseline justify-between gap-4">
-                <p className="text-deep">Registration</p>
-                {discountApplied && amountDue < price ? (
-                  <p className="font-display text-2xl font-semibold text-navy">
-                    <span className="mr-3 text-lg font-medium text-navy/40 line-through">{ticketLabel}</span>
-                    ${amountDue.toLocaleString("en-US")}
-                  </p>
-                ) : (
-                  <p className="font-display text-2xl font-semibold text-navy">{amountDue === price ? ticketLabel : `$${amountDue.toLocaleString("en-US")}`}</p>
-                )}
+          <div>
+            <h2>Review and pay.</h2>
+            <p className="small text-muted">Confirm the details below, then complete payment to finish registration.</p>
+            <div className="registration-review">
+              <div className="review-line">
+                <strong>Name</strong>
+                <span>
+                  {form.firstName} {form.lastName}
+                </span>
               </div>
-              {discountApplied && <p className="mt-2 text-base text-navy/70">Voucher ({form.coupon})</p>}
-              <div className="mt-4 flex items-baseline justify-between border-t border-navy/10 pt-4">
-                <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy/60">Total</p>
-                <p className="font-display text-3xl font-semibold tracking-tight text-navy">{amountDue === price ? ticketLabel : `$${amountDue.toLocaleString("en-US")}`}</p>
+              <div className="review-line">
+                <strong>Email</strong>
+                <span>{form.email}</span>
               </div>
-              {selected.limit ? <p className="mt-3 text-base text-deep/70">{selected.limit}</p> : null}
+              <div className="review-line">
+                <strong>Company</strong>
+                <span>{form.company}</span>
+              </div>
+              <div className="review-line">
+                <strong>Attending as</strong>
+                <span>{selected.label}</span>
+              </div>
+              <div className="review-line">
+                <strong>Total</strong>
+                <span>{amountDue === price ? ticketLabel : `$${amountDue.toLocaleString("en-US")}`}</span>
+              </div>
             </div>
-            <div>
-              <span className={labelClass}>Voucher code</span>
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <input
-                  value={form.coupon}
-                  onChange={(event) => changeCoupon(event.target.value)}
-                  disabled={discountApplied || checkedOut}
-                  placeholder="Enter code"
-                  className={formFieldClass}
-                  aria-invalid={Boolean(errors.coupon)}
-                />
-                {discountApplied ? (
-                  <button type="button" onClick={removeDiscount} disabled={checkedOut} className="rounded-full bg-orange px-5 py-3 font-display text-sm font-semibold text-white transition hover:bg-orange-deep disabled:cursor-not-allowed disabled:bg-navy/25">
-                    Remove
-                  </button>
-                ) : (
-                  <button type="button" onClick={applyDiscount} disabled={checkingCode || checkedOut} className="rounded-full bg-navy px-5 py-3 font-display text-sm font-semibold text-cream transition hover:bg-ink disabled:cursor-not-allowed disabled:bg-navy/25">
-                    {checkingCode ? "Checking…" : "Apply"}
-                  </button>
-                )}
+            {selected.limit ? <p className="small text-muted" style={{ marginTop: 16 }}>{selected.limit}</p> : null}
+            <div className="form-grid">
+              <div className="field full">
+                <label htmlFor="voucher">Voucher code</label>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                  <input
+                    id="voucher"
+                    value={form.coupon}
+                    onChange={(event) => changeCoupon(event.target.value)}
+                    disabled={discountApplied || checkedOut}
+                    placeholder="Enter code"
+                    aria-invalid={Boolean(errors.coupon)}
+                    style={{ flex: 1 }}
+                  />
+                  {discountApplied ? (
+                    <button type="button" className="btn btn-outline" onClick={removeDiscount} disabled={checkedOut}>
+                      Remove
+                    </button>
+                  ) : (
+                    <button type="button" className="btn btn-dark" onClick={applyDiscount} disabled={checkingCode || checkedOut}>
+                      {checkingCode ? "Checking…" : "Apply"}
+                    </button>
+                  )}
+                </div>
+                {errors.coupon && <small>{errors.coupon}</small>}
+                {discountApplied && <small>Code applied. Registration is {amountDue === price ? ticketLabel : `$${amountDue.toLocaleString("en-US")}`}.</small>}
               </div>
-              {errors.coupon && <p className="mt-2 text-base text-orange">{errors.coupon}</p>}
-              {discountApplied && <p className="mt-2 text-base text-navy">Code applied. Registration is {amountDue === price ? ticketLabel : `$${amountDue.toLocaleString("en-US")}`}.</p>}
             </div>
-            <label className="flex items-start gap-3 text-navy/80">
-              <input
-                type="checkbox"
-                checked={form.terms}
-                onChange={(event) => update("terms", event.target.checked)}
-                className="mt-1 accent-orange"
-              />
+            <label className="checkbox-line">
+              <input type="checkbox" checked={form.terms} onChange={(event) => update("terms", event.target.checked)} />
               <span>
                 I agree to the{" "}
-                <Link href="/terms" target="_blank" rel="noopener noreferrer" className="font-semibold text-navy underline decoration-orange underline-offset-4 hover:text-orange">
+                <Link href="/terms" target="_blank" rel="noopener noreferrer" className="text-link">
                   event terms
                 </Link>
                 .
               </span>
             </label>
-            {errors.terms && <p className="text-base text-orange">{errors.terms}</p>}
+            {errors.terms && <p className="small" style={{ color: "var(--orange-dark)" }}>{errors.terms}</p>}
             <RegistrationCheckout
               key={amountDue}
               amount={amountDue}
@@ -462,12 +462,17 @@ export function RegisterWizard() {
                 void completeRegistration(id);
               }}
             />
-            {saveError && <p className="text-base text-orange">{saveError}</p>}
+            {saveError && <p className="form-error" style={{ display: "block" }}>{saveError}</p>}
             {checkedOut && !registrantId && (
-              <button type="button" onClick={() => void completeRegistration(paymentIntentId)} disabled={saving} className="rounded-full bg-navy px-5 py-3 font-display text-sm font-semibold text-cream disabled:bg-navy/25">
+              <button type="button" className="btn btn-dark" onClick={() => void completeRegistration(paymentIntentId)} disabled={saving}>
                 {saving ? "Saving registration…" : "Save registration"}
               </button>
             )}
+            <div className="form-foot actions">
+              <button type="button" className="btn btn-outline" onClick={() => setStep(1)} disabled={checkedOut}>
+                Back
+              </button>
+            </div>
           </div>
         )}
 
@@ -485,26 +490,43 @@ export function RegisterWizard() {
           />
         )}
       </div>
-
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => setStep((value) => Math.max(0, value - 1))}
-          disabled={step === 0 || Boolean(registrantId)}
-          className="rounded-full px-4 py-2 font-display text-sm font-semibold text-navy transition hover:text-orange disabled:cursor-not-allowed disabled:text-navy/30"
-        >
-          Back
-        </button>
-        {step < 2 && (
-          <button
-            type="button"
-            onClick={continueStep}
-            className="rounded-full bg-navy px-5 py-3 font-display text-sm font-semibold text-cream transition hover:bg-ink active:scale-[0.98]"
-          >
-            Continue
-          </button>
-        )}
-      </div>
+      <aside className="ticket-panel">
+        <Eyebrow light>Southeastern Packaging Summit</Eyebrow>
+        <h3>
+          Your packaging.
+          <br />
+          Your next opportunity.
+        </h3>
+        <div className="ticket-price">
+          $799 <small>/ attendee</small>
+        </div>
+        <p className="small" style={{ marginTop: 17 }}>
+          Published registration price
+        </p>
+        <hr />
+        <p className="small">
+          <strong>{EVENT.dates}</strong>
+          <br />
+          Clemson, South Carolina
+          <br />
+          {EVENT.venue}
+        </p>
+        <CheckList
+          items={[
+            "Twelve workshop topics to explore",
+            "Four workshop selection rounds",
+            "A campus packaging ecosystem",
+            "Relevant industry connections",
+          ]}
+        />
+        <hr />
+        <p className="small">The final ticket inclusions, tour reservations, and cancellation terms are on the event terms page.</p>
+        <p className="small" style={{ marginTop: 18 }}>
+          Questions?
+          <br />
+          <a href={`mailto:${EVENT.email}`}>{EVENT.email}</a>
+        </p>
+      </aside>
     </div>
   );
 }
@@ -515,20 +537,22 @@ function Field({
   onChange,
   type = "text",
   error,
+  full = false,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   type?: string;
   error?: string;
+  full?: boolean;
 }) {
   const id = label.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-");
   return (
-    <label htmlFor={id}>
-      <span className={labelClass}>{label}</span>
-      <input id={id} type={type} value={value} onChange={(event) => onChange(event.target.value)} className={formFieldClass} aria-invalid={Boolean(error)} />
-      {error && <span className="mt-2 block text-base text-orange">{error}</span>}
-    </label>
+    <div className={`field${full ? " full" : ""}`}>
+      <label htmlFor={id}>{label}</label>
+      <input id={id} type={type} value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={Boolean(error)} />
+      {error && <small>{error}</small>}
+    </div>
   );
 }
 
@@ -545,11 +569,11 @@ function TextArea({
 }) {
   const id = label.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-");
   return (
-    <label htmlFor={id} className="md:col-span-2">
-      <span className={labelClass}>{label}</span>
-      <textarea id={id} rows={4} value={value} onChange={(event) => onChange(event.target.value)} className={formFieldClass} aria-invalid={Boolean(error)} />
-      {error && <span className="mt-2 block text-base text-orange">{error}</span>}
-    </label>
+    <div className="field full">
+      <label htmlFor={id}>{label}</label>
+      <textarea id={id} rows={4} value={value} onChange={(event) => onChange(event.target.value)} aria-invalid={Boolean(error)} />
+      {error && <small>{error}</small>}
+    </div>
   );
 }
 
@@ -576,71 +600,65 @@ function Confirmation({
 }) {
   const registrationLabel = attendee === "Sponsor" ? "Sponsor registration" : attendee === "Solution provider" ? "Solution provider registration" : "General registration";
   return (
-    <div className="grid gap-5">
-      <div className="flex flex-col gap-6 rounded-3xl bg-deep px-6 py-8 text-cream md:flex-row md:items-center md:justify-between md:px-8">
-        <div>
-          <h2 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">Registration complete</h2>
-          <p className="mt-2 font-display text-xs font-semibold uppercase tracking-[0.16em] text-gold">Southeastern Packaging Summit · April 19–20, 2027</p>
-          <p className="mt-3 max-w-xl text-cream/80">A confirmation email will be sent shortly. The receipt is below, and your dashboard has the same details.</p>
+    <div className="success-panel">
+      <Icon name="circlecheck" />
+      <h2>Registration complete.</h2>
+      <p>A confirmation email will be sent shortly. The receipt is below, and your dashboard has the same details.</p>
+      <div className="registration-review">
+        <div className="review-line">
+          <strong>Registrant</strong>
+          <span>{name}</span>
         </div>
-        <div className="flex w-full max-w-xs flex-col gap-3">
-          <Link href={`/registrants/${registrantId}`} className="rounded-full bg-orange px-5 py-3 text-center font-display text-sm font-semibold text-white hover:bg-orange-deep">
-            View registrant dashboard
-          </Link>
-          <button type="button" onClick={() => window.print()} className="rounded-full border border-cream/30 px-5 py-3 font-display text-sm font-semibold text-cream hover:border-gold hover:text-gold">
-            Print invoice
-          </button>
+        <div className="review-line">
+          <strong>Email</strong>
+          <span>{email}</span>
+        </div>
+        <div className="review-line">
+          <strong>Company</strong>
+          <span>{company}</span>
+        </div>
+        <div className="review-line">
+          <strong>Title</strong>
+          <span>{jobTitle}</span>
+        </div>
+        <div className="review-line">
+          <strong>Phone</strong>
+          <span>{phone}</span>
+        </div>
+        <div className="review-line">
+          <strong>Type</strong>
+          <span>{attendee}</span>
+        </div>
+        <div className="review-line">
+          <strong>Item</strong>
+          <span>
+            {registrationLabel} · {ticketLabel}
+          </span>
+        </div>
+        {discountCode && amountDue < price && (
+          <div className="review-line">
+            <strong>Voucher</strong>
+            <span>
+              {discountCode} · -${(price - amountDue).toLocaleString("en-US")}
+            </span>
+          </div>
+        )}
+        <div className="review-line">
+          <strong>Total</strong>
+          <span>{amountDue === price ? ticketLabel : `$${amountDue}`}</span>
+        </div>
+        <div className="review-line">
+          <strong>Reference</strong>
+          <span>{registrantId}</span>
         </div>
       </div>
-      <div className="overflow-hidden rounded-3xl border border-navy/10">
-        <div className="flex items-start justify-between gap-4 border-b border-navy/10 px-6 py-4">
-          <div>
-            <h3 className="font-display text-xl font-semibold text-deep">Registration invoice</h3>
-            <p className="text-base text-navy/60">Southeastern Packaging Summit · April 19–20, 2027</p>
-          </div>
-          <p className="font-display text-xs text-navy/50">#{registrantId}</p>
-        </div>
-        <div className="grid gap-8 px-6 py-6 lg:grid-cols-3">
-          <div>
-            <h4 className="font-display text-sm font-semibold text-deep">Registrant</h4>
-            <div className="mt-2 space-y-1 text-base text-deep/80">
-              <p className="font-semibold text-deep">{name}</p>
-              <p>{email}</p>
-              <p>{company}</p>
-              <p>{jobTitle}</p>
-              <p>{phone}</p>
-              <p><span className="font-semibold text-deep">Type:</span> {attendee}</p>
-            </div>
-          </div>
-          <div className="lg:col-span-2">
-            <h4 className="font-display text-sm font-semibold text-deep">Itemized charges</h4>
-            <div className="mt-3 overflow-hidden rounded-2xl border border-navy/10">
-              <div className="grid grid-cols-12 gap-2 bg-cream px-4 py-2 font-display text-xs font-semibold uppercase tracking-[0.12em] text-navy/55">
-                <span className="col-span-7">Description</span>
-                <span className="col-span-2 text-right">Qty</span>
-                <span className="col-span-3 text-right">Amount</span>
-              </div>
-              <div className="grid grid-cols-12 gap-2 border-t border-navy/10 px-4 py-3 text-base">
-                <span className="col-span-7">{registrationLabel} – {name}</span>
-                <span className="col-span-2 text-right">1</span>
-                <span className="col-span-3 text-right">{ticketLabel}</span>
-              </div>
-              <div className="space-y-1 border-t border-navy/10 bg-cream px-4 py-3 text-base">
-                <div className="flex justify-between"><span>Subtotal</span><span>{ticketLabel}</span></div>
-                {discountCode && amountDue < price && (
-                  <div className="flex justify-between">
-                    <span>Voucher ({discountCode})</span>
-                    <span>-${(price - amountDue).toLocaleString("en-US")}</span>
-                  </div>
-                )}
-                <div className="flex justify-between border-t border-navy/10 pt-2 font-semibold text-deep">
-                  <span>Total due</span>
-                  <span>{amountDue === price ? ticketLabel : `$${amountDue}`}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="actions">
+        <Link href={`/registrants/${registrantId}`} className="btn btn-primary">
+          View registrant dashboard
+        </Link>
+        <button type="button" className="btn btn-outline" onClick={() => window.print()}>
+          Print invoice
+        </button>
       </div>
     </div>
   );

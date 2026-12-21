@@ -5,46 +5,59 @@ import { SchoolLink } from "./SchoolLink";
 
 export function Footer() {
   return (
-    <footer className="bg-deep text-cream">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div>
-          <Logo />
-          <p className="mt-5 max-w-sm leading-snug text-cream/75">
-            {EVENT.dates}. {EVENT.venue} at {EVENT.campus}. From the team behind the Automotive Packaging Summit.
-          </p>
-        </div>
-        <div>
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-gold">Visit</p>
-          <p className="mt-3 leading-snug text-cream/80">
-            {EVENT.venue}
-            <br />
-            {EVENT.address}
-            <br />
-            {EVENT.city}
-          </p>
-        </div>
-        <div>
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-gold">Contact</p>
-          <p className="mt-3 leading-snug text-cream/80">
-            <a className="underline decoration-white/30 underline-offset-4 hover:text-gold" href={`mailto:${EVENT.email}`}>
-              {EVENT.email}
-            </a>
-            <br />
-            <a className="underline decoration-white/30 underline-offset-4 hover:text-gold" href="tel:8644125000">
-              {EVENT.phone}
-            </a>
-          </p>
-          <div className="mt-5 flex flex-wrap gap-4 font-display text-xs font-semibold uppercase tracking-[0.14em]">
-            <Link href="/speak" className="hover:text-gold">Speak</Link>
-            <Link href="/sponsor" className="hover:text-gold">Sponsor</Link>
-            <Link href="/faq" className="hover:text-gold">FAQ</Link>
+    <footer className="site-footer">
+      <div className="wrap">
+        <div className="footer-top">
+          <div className="footer-brand">
+            <Logo tone="light" />
+            <p>
+              Bring your packaging.
+              <br />
+              Build something better.
+              <br />
+              <br />
+              {EVENT.dates}
+              <br />
+              Clemson, South Carolina
+            </p>
+          </div>
+          <div className="footer-col">
+            <h3>The experience</h3>
+            <Link href="/workshops">Explore workshops</Link>
+            <Link href="/ecosystem">Campus & facility tours</Link>
+            <Link href="/people">People & suppliers</Link>
+            <Link href="/suppliers">Find packaging capabilities</Link>
+            <Link href="/map">Regional company map</Link>
+            <Link href="/agenda">Two-day program</Link>
+            <Link href="/my-summit">My summit plan</Link>
+          </div>
+          <div className="footer-col">
+            <h3>Get involved</h3>
+            <Link href="/register">Register to attend</Link>
+            <Link href="/speak">Lead a workshop</Link>
+            <Link href="/sponsor">Partner with SPS</Link>
+            <Link href="/travel">Plan your visit</Link>
+            <Link href="/faq">Questions & answers</Link>
+          </div>
+          <div className="footer-col">
+            <h3>Let’s talk packaging</h3>
+            <a href={`mailto:${EVENT.email}`}>{EVENT.email}</a>
+            <a href="tel:8644125000">{EVENT.phone}</a>
+            <p style={{ marginTop: 22 }}>
+              {EVENT.venue}
+              <br />
+              {EVENT.address}
+              <br />
+              {EVENT.city}
+            </p>
           </div>
         </div>
-      </div>
-      <div className="border-t border-white/10">
-        <p className="mx-auto max-w-6xl px-5 py-4 text-center text-sm leading-relaxed text-cream/75">
-          Powered by The <SchoolLink className="underline decoration-white/30 underline-offset-4 hover:text-gold" />, Developed at Clemson University &amp; Licensed by the SC Commission on Higher Education
-        </p>
+        <div className="footer-bottom">
+          <span>
+            From the <SchoolLink /> team behind the Automotive Packaging Summit.
+          </span>
+          <span>Developed at Clemson University & Licensed by the SC Commission on Higher Education</span>
+        </div>
       </div>
     </footer>
   );

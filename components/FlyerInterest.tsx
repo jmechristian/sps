@@ -61,8 +61,8 @@ export function FlyerInterest() {
   if (status === "saved") {
     return (
       <div className="rounded-3xl bg-paper px-6 py-8 text-deep sm:px-8" role="status">
-        <p className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-orange">You are on the list</p>
-        <h3 className="mt-2 font-display text-3xl font-semibold tracking-tight">We will be in touch.</h3>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-orange">You are on the list</p>
+        <h3 className="mt-2 text-3xl font-semibold tracking-tight">We will be in touch.</h3>
         <p className="mt-3 leading-snug text-deep/75">
           Details on attending and sponsoring will come to the email you shared.
           {flyerOpened ? " The flyer is open in a new tab." : " Open the flyer below."}
@@ -119,7 +119,7 @@ export function FlyerInterest() {
             {interests.map((item) => (
               <label
                 key={item.id}
-                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 font-display text-sm font-semibold ${
+                className={`inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${
                   form.interest === item.id ? "border-orange bg-orange/10 text-deep" : "border-navy/15 text-deep/80"
                 }`}
               >

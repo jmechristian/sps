@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { AnimatePresence, motion } from "framer-motion";
-import { buttonClass, fieldClass, labelClass } from "@/lib/styles";
+import { buttonClass } from "@/lib/styles";
+import { Icon } from "@/components/Icon";
 
 type Field = {
   name: string;
@@ -63,18 +64,17 @@ export function InterestForm({
           key="success"
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-3xl border border-navy/10 bg-paper p-8"
+          className="success-panel"
           role="status"
         >
-          <p className="font-display text-xs font-semibold uppercase tracking-[0.18em] text-orange">Received</p>
-          <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">{successTitle}</h2>
-          <p className="mt-3 max-w-xl leading-snug text-deep/80">{successBody}</p>
+          <Icon name="circlecheck" />
+          <h2>{successTitle}</h2>
+          <p>{successBody}</p>
         </motion.div>
       ) : (
         <motion.form
           key="form"
           onSubmit={handleSubmit(onSubmit)}
-          className="rounded-3xl border border-navy/10 bg-paper p-6 md:p-8"
           noValidate
         >
           <div className="sr-only" aria-hidden>
@@ -83,10 +83,10 @@ export function InterestForm({
               <input tabIndex={-1} autoComplete="off" {...register("companyWebsite")} />
             </label>
           </div>
-          <div className="grid gap-5 md:grid-cols-2">
+          <div className="form-grid">
             {fields.map((field) => (
-              <div key={field.name} className={field.textarea ? "md:col-span-2" : undefined}>
-                <label htmlFor={field.name} className={labelClass}>
+              <div key={field.name} className={`field${field.textarea ? " full" : ""}`}>
+                <label htmlFor={field.name}>
                   {field.label}
                   {field.required ? " *" : ""}
                 </label>
@@ -95,7 +95,6 @@ export function InterestForm({
                     id={field.name}
                     rows={5}
                     aria-invalid={Boolean(errors[field.name])}
-                    className={fieldClass}
                     {...register(field.name, { required: field.required ? "This field is required." : false })}
                   />
                 ) : (
@@ -103,7 +102,6 @@ export function InterestForm({
                     id={field.name}
                     type={field.type || "text"}
                     aria-invalid={Boolean(errors[field.name])}
-                    className={fieldClass}
                     {...register(field.name, {
                       required: field.required ? "This field is required." : false,
                       pattern:
@@ -114,21 +112,21 @@ export function InterestForm({
                   />
                 )}
                 {errors[field.name] && (
-                  <p className="mt-2 text-orange" role="alert">
-                    {String(errors[field.name]?.message)}
-                  </p>
+                  <small role="alert">{String(errors[field.name]?.message)}</small>
                 )}
               </div>
             ))}
           </div>
           {status === "error" && (
-            <p className="mt-5 rounded-xl bg-orange/10 px-4 py-3 text-orange-deep" role="alert">
+            <p className="form-error" style={{ display: "block" }} role="alert">
               {message}
             </p>
           )}
-          <button type="submit" className={`${buttonClass} mt-6`} disabled={isSubmitting}>
-            {isSubmitting ? "Sending…" : submitLabel}
-          </button>
+          <div className="form-foot">
+            <button type="submit" className={buttonClass} disabled={isSubmitting}>
+              {isSubmitting ? "Sending…" : submitLabel}
+            </button>
+          </div>
         </motion.form>
       )}
     </AnimatePresence>

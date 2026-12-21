@@ -33,14 +33,14 @@ export function PhotoSlot({
           <div className="absolute inset-0 bg-[linear-gradient(145deg,#15345e_0%,#0d3f6e_48%,#e54926_140%)]">
             <div className="absolute inset-0 opacity-40 [background-image:linear-gradient(rgba(247,244,239,0.18)_1px,transparent_1px),linear-gradient(90deg,rgba(247,244,239,0.18)_1px,transparent_1px)] [background-size:28px_28px]" />
             <div className="absolute bottom-0 left-0 right-0 p-4">
-              <p className="font-display text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-gold">Photo</p>
-              <p className="mt-1 font-display text-sm font-semibold text-cream">{label}</p>
+              <p className="text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-gold">Photo</p>
+              <p className="mt-1 text-sm font-semibold text-cream">{label}</p>
             </div>
           </div>
         )}
       </div>
       {caption && (
-        <figcaption className="px-4 py-3 font-display text-xs font-semibold uppercase tracking-[0.14em] text-cream/70">
+        <figcaption className="px-4 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-cream/70">
           {caption}
         </figcaption>
       )}

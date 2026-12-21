@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { sendRegistrationEmail } from "@/lib/registration-email";
 import { createRegistration, registrationInput } from "@/lib/registrants";
+import { normalizePlan, planIsEmpty } from "@/lib/summit-plan";
+import { saveSummitPlan } from "@/lib/summit-plan-store";
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -20,6 +22,14 @@ export async function POST(request: Request) {
       await sendRegistrationEmail(input, result.id, new URL(request.url).origin, result.totalAmount);
     } catch (error) {
       console.error("SPS registration email failed", error);
+    }
+    const plan = normalizePlan(body.summitPlan);
+    if (!planIsEmpty(plan)) {
+      try {
+        await saveSummitPlan(result.id, plan);
+      } catch (error) {
+        console.error("SPS summit plan was not attached", error);
+      }
     }
     return NextResponse.json({ id: result.id });
   } catch (error) {

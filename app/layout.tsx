@@ -4,7 +4,9 @@ import { Montserrat, Raleway } from "next/font/google";
 import Script from "next/script";
 import { Footer } from "@/components/Footer";
 import { Header, HeaderFallback } from "@/components/Header";
+import { SummitPlanProvider } from "@/components/SummitPlanProvider";
 import "./globals.css";
+import "./site.css";
 
 const GTM_ID = "GTM-NDZ3PF6P";
 
@@ -26,7 +28,7 @@ export const metadata: Metadata = {
     template: "%s · Southeastern Packaging Summit",
   },
   description:
-    "April 19–20, 2027 at the Madren Conference Center at Clemson University. Connect southeastern companies with southeastern packaging providers.",
+    "Work on your packaging with the people who can improve it. April 19–20, 2027 at Clemson University.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -51,7 +53,9 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
         <Suspense fallback={<HeaderFallback />}>
           <Header />
         </Suspense>
-        <main className="flex-1">{children}</main>
+        <SummitPlanProvider>
+          <main id="main" className="flex-1">{children}</main>
+        </SummitPlanProvider>
         <Footer />
       </body>
     </html>

@@ -2,24 +2,30 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Eyebrow } from "@/components/Blocks";
 import { HotelQr } from "@/components/HotelQr";
+import { PageHeader } from "@/components/PageHeader";
+import { SummitPlanEditor } from "@/components/SummitPlanEditor";
 import { SchoolLink } from "@/components/SchoolLink";
 import { EVENT } from "@/lib/event";
 import { ATTENDEE_LABELS, TICKET_PRICE, getRegistrant } from "@/lib/registrants";
-import { buttonClass } from "@/lib/styles";
 
 export const metadata: Metadata = {
   title: "Registration",
   description: "Your Southeastern Packaging Summit registration.",
 };
 
-const kicker = "font-display text-xs font-semibold uppercase tracking-[0.18em] text-orange";
-const secondaryButton =
-  "inline-flex w-full items-center justify-center rounded-full border border-navy/15 px-5 py-3 font-display text-sm font-semibold text-navy transition hover:border-orange hover:text-orange";
-
 export default function RegistrantPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<p className="mx-auto max-w-6xl px-5 py-20 text-deep/70">Loading your registration…</p>}>
+    <Suspense
+      fallback={
+        <section className="section">
+          <div className="wrap">
+            <p className="text-muted">Loading your registration…</p>
+          </div>
+        </section>
+      }
+    >
       <RegistrantDashboard params={params} />
     </Suspense>
   );
@@ -41,106 +47,122 @@ async function RegistrantDashboard({ params }: { params: Promise<{ id: string }>
   const challengeLabel = registrant.attendeeType === "BRAND" || registrant.attendeeType === "OEM" ? "Packaging challenge" : "Solutions";
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-5 py-16">
-      <header className="max-w-3xl">
-        <p className={kicker}>Your registration</p>
-        <h1 className="mt-2 font-display text-4xl font-semibold tracking-tight text-balance text-deep sm:text-5xl">{name}</h1>
-        {role && <p className="mt-4 leading-snug text-deep/75">{withSchool(role)}</p>}
-        <p className="mt-2 leading-snug text-deep/75">
-          {EVENT.dates} · {EVENT.venue}, {EVENT.city}
-        </p>
-      </header>
-
-      <div className="mt-12 grid items-start gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-5">
-          <section className="rounded-3xl border border-navy/10 bg-paper p-7">
-            <p className={kicker}>Status</p>
-            <p className={`mt-4 inline-flex rounded-full px-3 py-1 font-display text-xs font-semibold uppercase tracking-[0.14em] ${status.tone}`}>{status.label}</p>
-            <p className="mt-4 leading-snug text-deep/80">{status.note}</p>
-            <div className="mt-6 flex items-end justify-between gap-4 border-t border-navy/10 pt-5">
-              <div>
-                <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy">Amount paid</p>
-                {registrant.discountCode && <p className="mt-2 text-deep/70">Voucher {registrant.discountCode}</p>}
+    <>
+      <PageHeader
+        eyebrow="Your registration"
+        title={name}
+        lede={`${EVENT.dates} · ${EVENT.venue}, ${EVENT.city}${role ? ` · ${role}` : ""}`}
+      />
+      <section className="section">
+        <div className="wrap dashboard-grid">
+          <div className="dashboard-stack">
+            <section className="form-panel">
+              <Eyebrow>Status</Eyebrow>
+              <span className={`badge${status.tone}`}>{status.label}</span>
+              <p className="small text-muted" style={{ marginTop: 16 }}>
+                {status.note}
+              </p>
+              <div className="review-line" style={{ marginTop: 22 }}>
+                <strong>Amount paid</strong>
+                <span>{amount}</span>
               </div>
-              <p className="font-display text-3xl font-semibold tracking-tight text-deep">{amount}</p>
-            </div>
-            {registrant.paymentConfirmation && (
-              <p className="mt-4 break-all text-sm leading-snug text-deep/60">Payment reference {registrant.paymentConfirmation}</p>
-            )}
-            <div className="mt-6 grid gap-3">
-              {receipt && (
-                <a href={receipt} target="_blank" rel="noopener noreferrer" className={`${buttonClass} w-full`}>
-                  Download receipt
-                </a>
+              {registrant.discountCode && (
+                <div className="review-line">
+                  <strong>Voucher</strong>
+                  <span>{registrant.discountCode}</span>
+                </div>
               )}
-              <Link href="/agenda" className={secondaryButton}>
-                View the agenda
-              </Link>
-              <Link href="/travel" className={secondaryButton}>
-                Travel and venue
-              </Link>
-              <a href={`mailto:${EVENT.email}`} className={secondaryButton}>
-                Contact the organizer
-              </a>
-            </div>
-          </section>
+              {registrant.paymentConfirmation && (
+                <p className="small text-muted" style={{ marginTop: 16, overflowWrap: "anywhere" }}>
+                  Payment reference {registrant.paymentConfirmation}
+                </p>
+              )}
+              <div className="actions">
+                {receipt && (
+                  <a href={receipt} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                    Download receipt
+                  </a>
+                )}
+                <Link href="/agenda" className="btn btn-outline">
+                  View the agenda
+                </Link>
+                <Link href="/travel" className="btn btn-outline">
+                  Travel and venue
+                </Link>
+                <a href={`mailto:${EVENT.email}`} className="btn btn-outline">
+                  Contact the organizer
+                </a>
+              </div>
+            </section>
 
-          <section className="rounded-3xl border border-navy/10 bg-paper p-7">
-            <p className={kicker}>Stay</p>
-            <h2 className="mt-2 font-display text-2xl font-semibold tracking-tight text-deep">The James F. Martin Inn</h2>
-            <p className="mt-3 leading-snug text-deep/75">Stay on site, a short walk from the summit. The inn is holding rooms for April 19 and April 20.</p>
-            <HotelQr className="mt-6" />
-          </section>
-        </div>
+            <section className="form-panel">
+              <Eyebrow>Stay</Eyebrow>
+              <h2>The James F. Martin Inn</h2>
+              <p className="small text-muted">Stay on site, a short walk from the summit. The inn is holding rooms for April 19 and April 20.</p>
+              <div style={{ marginTop: 22 }}>
+                <HotelQr />
+              </div>
+            </section>
+          </div>
 
-        <div className="space-y-6 lg:col-span-7">
-          <section className="rounded-3xl border border-navy/10 bg-paper p-7">
-            <h2 className="font-display text-2xl font-semibold tracking-tight text-deep">Registration details</h2>
-            <dl className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-              <Detail label="Name" value={name} />
-              <Detail label="Registration type" value={label} />
-              <Detail label="Email" value={registrant.email} href={registrant.email ? `mailto:${registrant.email}` : undefined} wide />
-              <Detail label="Phone" value={phoneLabel(registrant.phone)} href={registrant.phone ? `tel:${registrant.phone}` : undefined} />
-              <Detail label="Company" value={registrant.company ? withSchool(registrant.company) : null} />
-              <Detail label="Title" value={registrant.jobTitle} />
-              {registrant.discountCode && <Detail label="Voucher code" value={registrant.discountCode} />}
-              {registrant.paymentConfirmation && <Detail label="Payment reference" value={registrant.paymentConfirmation} />}
-            </dl>
-            {interests.length > 0 && (
-              <div className="mt-8 border-t border-navy/10 pt-6">
-                <h3 className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy">Interests</h3>
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {interests.map((interest) => (
-                    <li key={interest} className="rounded-full bg-cream-deep px-4 py-1.5 text-deep">
-                      {interest}
-                    </li>
-                  ))}
-                </ul>
+          <div className="dashboard-stack">
+            <section className="form-panel">
+              <h2>Registration details</h2>
+              <div className="registration-review">
+                <Detail label="Name" value={name} />
+                <Detail label="Registration type" value={label} />
+                <Detail label="Email" value={registrant.email} href={registrant.email ? `mailto:${registrant.email}` : undefined} />
+                <Detail label="Phone" value={phoneLabel(registrant.phone)} href={registrant.phone ? `tel:${registrant.phone}` : undefined} />
+                <Detail label="Company" value={registrant.company ? withSchool(registrant.company) : null} />
+                <Detail label="Title" value={registrant.jobTitle} />
+                {registrant.discountCode && <Detail label="Voucher code" value={registrant.discountCode} />}
+                {registrant.paymentConfirmation && <Detail label="Payment reference" value={registrant.paymentConfirmation} />}
               </div>
-            )}
-            {registrant.packagingChallenge && (
-              <div className="mt-8 border-t border-navy/10 pt-6">
-                <h3 className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy">{challengeLabel}</h3>
-                <p className="mt-3 max-w-3xl leading-snug text-deep/80">{registrant.packagingChallenge}</p>
-              </div>
-            )}
-            {registrant.buyerQuestion && (
-              <div className="mt-8 border-t border-navy/10 pt-6">
-                <h3 className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy">Buying opportunity</h3>
-                <p className="mt-3 max-w-3xl leading-snug text-deep/80">{registrant.buyerQuestion}</p>
-              </div>
-            )}
-          </section>
+              {interests.length > 0 && (
+                <div style={{ marginTop: 28 }}>
+                  <h3>Interests</h3>
+                  <div className="chip-row">
+                    {interests.map((interest) => (
+                      <span key={interest} className="badge">
+                        {interest}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+              {registrant.packagingChallenge && (
+                <div style={{ marginTop: 28 }}>
+                  <h3>{challengeLabel}</h3>
+                  <p className="text-muted">{registrant.packagingChallenge}</p>
+                </div>
+              )}
+              {registrant.buyerQuestion && (
+                <div style={{ marginTop: 28 }}>
+                  <h3>Buying opportunity</h3>
+                  <p className="text-muted">{registrant.buyerQuestion}</p>
+                </div>
+              )}
+            </section>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+      <section className="section white">
+        <div className="wrap">
+          <Eyebrow>Summit plan</Eyebrow>
+          <h2>Your workshops and brief</h2>
+          <div style={{ marginTop: 28 }}>
+            <SummitPlanEditor registrantId={registrant.id} />
+          </div>
+        </div>
+      </section>
+    </>
   );
 }
 
 function withSchool(value: string) {
   return value.split(/(Packaging School)/g).map((part, index) =>
     part === "Packaging School" ? (
-      <SchoolLink key={index} className="underline decoration-orange/50 underline-offset-4 hover:text-orange" />
+      <SchoolLink key={index} className="text-link" />
     ) : (
       part
     ),
@@ -155,20 +177,20 @@ function phoneLabel(value: string | null) {
   return `${local.slice(0, 3)}-${local.slice(3, 6)}-${local.slice(6)}`;
 }
 
-function Detail({ label, value, href, wide = false }: { label: string; value: React.ReactNode; href?: string; wide?: boolean }) {
+function Detail({ label, value, href }: { label: string; value: React.ReactNode; href?: string }) {
   if (!value) return null;
   return (
-    <div className={wide ? "min-w-0 sm:col-span-2" : "min-w-0"}>
-      <dt className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy">{label}</dt>
-      <dd className="mt-2 leading-snug break-words text-deep">
+    <div className="review-line">
+      <strong>{label}</strong>
+      <span>
         {href ? (
-          <a href={href} className="underline decoration-orange/50 underline-offset-4 hover:text-orange">
+          <a href={href} className="text-link">
             {value}
           </a>
         ) : (
           value
         )}
-      </dd>
+      </span>
     </div>
   );
 }
@@ -178,7 +200,7 @@ function statusCopy(status: string) {
     return {
       label: "Confirmed",
       note: "You are confirmed for the summit.",
-      tone: "bg-navy text-cream",
+      tone: " dark-badge",
     };
   }
   if (status === "PENDING") {
@@ -186,10 +208,10 @@ function statusCopy(status: string) {
       label: "Pending",
       note: (
         <>
-          We have your registration. The <SchoolLink className="underline decoration-orange/50 underline-offset-4 hover:text-orange" /> will email you when it is confirmed.
+          We have your registration. The <SchoolLink className="text-link" /> will email you when it is confirmed.
         </>
       ),
-      tone: "bg-gold/30 text-deep",
+      tone: " orange",
     };
   }
   const label = status
@@ -201,7 +223,7 @@ function statusCopy(status: string) {
   return {
     label: label || "In review",
     note: "Contact the organizer if you need an update on this registration.",
-    tone: "bg-cream-deep text-deep",
+    tone: "",
   };
 }
 

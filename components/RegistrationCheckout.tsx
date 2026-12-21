@@ -116,7 +116,7 @@ export function RegistrationCheckout({
         >
           Continue
         </button>
-        {error && <p className="mt-3 text-base text-orange">{error}</p>}
+        {error && <p className="form-error" style={{ display: "block", marginTop: 16 }}>{error}</p>}
       </div>
     );
   }
@@ -134,7 +134,7 @@ export function RegistrationCheckout({
       <button type="button" onClick={startPayment} disabled={starting} className={`${buttonClass} w-full`}>
         {starting ? "Starting payment…" : "Continue to payment"}
       </button>
-      {error && <p className="mt-3 text-base text-orange">{error}</p>}
+      {error && <p className="form-error" style={{ display: "block", marginTop: 16 }}>{error}</p>}
     </div>
   );
 }
@@ -213,9 +213,15 @@ function CardPayment({
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-4">
-      <PaymentElement />
-      {error && <p className="rounded-xl bg-orange/10 px-4 py-3 text-base text-orange">{error}</p>}
+    <form onSubmit={submit} className="form-grid">
+      <div className="field full">
+        <PaymentElement />
+      </div>
+      {error && (
+        <p className="form-error field full" style={{ display: "block" }}>
+          {error}
+        </p>
+      )}
       <button type="submit" disabled={!stripe || !elements || submitting} className={`${buttonClass} w-full`}>
         {submitting ? "Processing payment…" : `Pay $${amount.toLocaleString("en-US")}/ticket`}
       </button>

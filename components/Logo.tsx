@@ -1,14 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 
-export function Logo({ tone = "light" }: { tone?: "light" | "dark" }) {
-  const text = tone === "light" ? "text-cream" : "text-deep";
+export function Logo({ tone = "dark" }: { tone?: "light" | "dark" }) {
   return (
-    <Link href="/" className="group flex items-center gap-3 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold">
-      <Image src="/mark-on-dark.svg" alt="" width={48} height={52} priority className="h-12 w-auto" />
-      <span className={`font-display text-[0.78rem] font-bold uppercase leading-tight tracking-[0.14em] ${text}`}>
-        Southeastern
-        <span className="block">Packaging Summit</span>
+    <Link href="/" className="brand" aria-label="Southeastern Packaging Summit home">
+      <Image src={tone === "light" ? "/mark-on-dark.svg" : "/mark.svg"} alt="" width={42} height={45} priority />
+      <span className="brand-text" style={tone === "light" ? { color: "#fff" } : undefined}>
+        <span>Southeastern</span>
+        <span>Packaging Summit</span>
       </span>
     </Link>
   );

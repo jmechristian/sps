@@ -1,25 +1,64 @@
+import type { ReactNode } from "react";
+import { Photo } from "@/components/Blocks";
+
 export function PageHeader({
   eyebrow,
   title,
   accent,
   lede,
+  extra,
+  image,
+  imageSrc,
+  imageAlt,
+  imagePosition,
 }: {
   eyebrow: string;
-  title: string;
-  accent?: string;
+  title: ReactNode;
+  accent?: ReactNode;
   lede: string;
+  extra?: ReactNode;
+  image?: string;
+  imageSrc?: string;
+  imageAlt?: string;
+  imagePosition?: string;
 }) {
+  const heading = (
+    <>
+      <div className="eyebrow">{eyebrow}</div>
+      <h1>
+        {title}
+        {accent ? (
+          <>
+            <br />
+            {accent}
+          </>
+        ) : null}
+      </h1>
+      <p className="lead">{lede}</p>
+      {extra}
+    </>
+  );
+
   return (
-    <header className="relative overflow-hidden bg-deep text-cream">
-      <div className="hero-wash absolute inset-0 opacity-90" />
-      <div className="relative mx-auto max-w-6xl px-5 pt-20 pb-16 md:pt-28 md:pb-24">
-        <p className="font-display text-xs font-semibold uppercase tracking-[0.22em] text-gold">{eyebrow}</p>
-        <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-balance sm:text-6xl">
-          {title}{" "}
-          {accent && <span className="text-orange">{accent}</span>}
-        </h1>
-        <p className="mt-5 max-w-2xl text-xl leading-snug text-cream/80">{lede}</p>
+    <section className="page-hero">
+      <div className="wrap">
+        {image || imageSrc ? (
+          <div className="split">
+            <div>{heading}</div>
+            <Photo
+              file={image}
+              src={imageSrc}
+              alt={imageAlt ?? ""}
+              className="page-hero-photo"
+              width={imageSrc ? 1920 : 1200}
+              height={imageSrc ? 1080 : 900}
+              objectPosition={imagePosition}
+            />
+          </div>
+        ) : (
+          heading
+        )}
       </div>
-    </header>
+    </section>
   );
 }

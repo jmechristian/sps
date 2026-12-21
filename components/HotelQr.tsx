@@ -8,12 +8,9 @@ export function HotelQr({ className = "" }: { className?: string }) {
         alt="QR code to book a room at the James F. Martin Inn"
         width={176}
         height={176}
-        className="h-44 w-44 bg-white"
+        style={{ width: 176, height: 176, background: "#fff" }}
       />
-      <a
-        href={ROOM_BLOCK_URL}
-        className="mt-3 block break-all text-sm text-navy underline decoration-orange underline-offset-4"
-      >
+      <a href={ROOM_BLOCK_URL} className="text-link" style={{ marginTop: 12, overflowWrap: "anywhere" }}>
         {ROOM_BLOCK_URL}
       </a>
     </div>

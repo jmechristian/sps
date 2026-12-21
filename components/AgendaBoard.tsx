@@ -1,13 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
+import { Icon } from "@/components/Icon";
 import type { AgendaPerson, AgendaSponsor, SessionItem } from "@/lib/appsync";
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const WEEK_SHORT = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const MONTH_SHORT = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
 
 function weekdayIndex(year: number, month: number, day: number) {
   const offsets = [0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4];
@@ -25,12 +25,6 @@ function formatDay(iso: string) {
   const date = calendar(iso);
   if (!date) return iso;
   return `${WEEKDAYS[date.weekday]}, ${MONTHS[date.month - 1]} ${date.day}`;
-}
-
-function formatTab(iso: string) {
-  const date = calendar(iso);
-  if (!date) return iso;
-  return `${WEEK_SHORT[date.weekday]} ${MONTH_SHORT[date.month - 1]} ${date.day}`;
 }
 
 function formatClock(hours: number, minutes: number) {
@@ -61,17 +55,11 @@ function agendaHtml(value: string) {
     .replace(/href\s*=\s*(['"])\s*javascript:[^'"]*\1/gi, 'href="#"');
 }
 
-function plainText(value: string) {
-  return value
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/\s+/g, " ")
-    .trim();
+function isWorkshop(session: SessionItem) {
+  return /workshop/i.test(session.title);
 }
 
 export function AgendaBoard({ sessions, preview }: { sessions: SessionItem[]; preview: boolean }) {
-  const [compact, setCompact] = useState(false);
   const days = useMemo(() => {
     const map = new Map<string, SessionItem[]>();
     for (const session of sessions) {
@@ -81,145 +69,121 @@ export function AgendaBoard({ sessions, preview }: { sessions: SessionItem[]; pr
     return [...map.entries()];
   }, [sessions]);
 
-  const [active, setActive] = useState(days.find(([day]) => day.endsWith("-04-20"))?.[0] ?? days[0]?.[0] ?? "");
+  const [active, setActive] = useState(days[0]?.[0] ?? "");
   const current = days.find(([day]) => day === active)?.[1] ?? days[0]?.[1] ?? [];
+
+  function saveDates() {
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Southeastern Packaging Summit//EN",
+      "BEGIN:VEVENT",
+      "DTSTART;VALUE=DATE:20270419",
+      "DTEND;VALUE=DATE:20270421",
+      "SUMMARY:Southeastern Packaging Summit",
+      "LOCATION:Madren Conference Center, Clemson, SC",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "southeastern-packaging-summit.ics";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
 
   return (
     <div>
       {preview && (
-        <p className="mb-6 rounded-2xl border border-gold/40 bg-gold/10 px-4 py-3 text-deep">
+        <div className="intro-note" style={{ marginBottom: 28 }}>
           Published sessions are not in yet. This is the known shape of the two days. Times will be announced.
-        </p>
-      )}
-      <div className="sticky top-20 z-20 rounded-3xl border border-navy/10 bg-paper shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-5 md:px-8">
-          <h2 className="font-display text-3xl font-semibold tracking-tight text-navy md:text-4xl">2027 Agenda</h2>
-          <div className="flex flex-wrap items-center gap-4">
-            <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy/55">All times Eastern</p>
-            <div className="flex rounded-full bg-cream p-1" role="group" aria-label="Agenda density">
-              <button
-                type="button"
-                onClick={() => setCompact(false)}
-                aria-pressed={!compact}
-                className={`rounded-full px-4 py-2 font-display text-sm font-semibold ${compact ? "text-navy/60" : "bg-navy text-cream"}`}
-              >
-                Full
-              </button>
-              <button
-                type="button"
-                onClick={() => setCompact(true)}
-                aria-pressed={compact}
-                className={`rounded-full px-4 py-2 font-display text-sm font-semibold ${compact ? "bg-navy text-cream" : "text-navy/60"}`}
-              >
-                Compact
-              </button>
-            </div>
-          </div>
         </div>
-        {!compact && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-navy/10 bg-deep px-5 py-4 md:px-8" role="tablist" aria-label="Agenda days">
-            <p className="mr-2 font-display text-xs font-semibold uppercase tracking-[0.14em] text-cream/70">Select date</p>
-            {days.map(([day]) => {
-              const selected = day === (days.some(([key]) => key === active) ? active : days[0]?.[0]);
-              return (
-                <button
-                  key={day}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => setActive(day)}
-                  className={`rounded-full px-4 py-2 font-display text-sm font-semibold tracking-wide transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange ${selected ? "bg-orange text-white" : "bg-white/10 text-cream hover:bg-white/20"}`}
-                >
-                  {formatTab(day)}
-                </button>
-              );
-            })}
-          </div>
-        )}
+      )}
+      <div className="section-head">
+        <div className="agenda-switch" role="tablist" aria-label="Agenda date">
+          {days.map(([day]) => {
+            const selected = day === (days.some(([key]) => key === active) ? active : days[0]?.[0]);
+            return (
+              <button key={day} type="button" role="tab" aria-selected={selected} onClick={() => setActive(day)}>
+                <strong>{formatDay(day)}</strong>
+                <span>{day.endsWith("-04-19") ? "Campus tours & opening reception" : "The working summit"}</span>
+              </button>
+            );
+          })}
+        </div>
+        <span className="badge">All times Eastern</span>
       </div>
 
       <AnimatePresence mode="wait">
-        {compact ? (
-          <motion.div
-            key="compact"
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className="mt-6 flex flex-col gap-8"
-          >
-            {days.map(([day, items]) => (
-              <section key={day}>
-                <h3 className="rounded-2xl bg-navy px-5 py-4 font-display text-lg font-semibold tracking-wide text-cream md:text-xl">
-                  <span className="text-gold">{formatDay(day).split(",")[0]}</span>
-                  <span className="text-cream/80"> / {formatDay(day).split(",").slice(1).join(",").trim()}</span>
-                </h3>
-                <ol className="mt-3 flex flex-col gap-3">
-                  {items.map((session) => (
-                    <li key={session.id} className="grid gap-2 rounded-2xl border border-navy/10 bg-paper px-5 py-4 lg:grid-cols-[10.5rem_1.2fr_1.4fr_0.9fr] lg:items-start lg:gap-6">
-                      <p className="font-display text-sm font-semibold text-orange">{timeRange(session)}</p>
-                      <h4 className="font-display text-lg font-semibold tracking-tight text-deep">{session.title}</h4>
-                      <p className="text-base leading-snug text-deep/70">{session.description ? plainText(session.description) : ""}</p>
-                      <p className="text-base text-navy/70">{session.location}</p>
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            ))}
-          </motion.div>
-        ) : (
-          <motion.ol
-            key={active}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.25 }}
-            className="mt-6 flex flex-col gap-4"
-          >
-            {current.map((session) => (
-              <li key={session.id} className="rounded-3xl border border-navy/10 bg-paper px-5 py-6 md:px-8">
-                <div className="grid gap-4 md:grid-cols-[11rem_1fr] md:gap-8">
-                  <div className="md:border-r md:border-navy/10 md:pr-6">
-                    <p className="font-display text-xl font-semibold tracking-tight text-orange">{timeRange(session)}</p>
-                    {session.preview && (
-                      <p className="mt-3 inline-flex rounded-full bg-cream-deep px-2 py-1 font-display text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-navy">
-                        Publishing soon
-                      </p>
-                    )}
+        <motion.ol
+          key={active}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.25 }}
+          className="schedule-list"
+          id="agenda-schedule"
+          role="tabpanel"
+        >
+          {current.map((session) => (
+            <li key={session.id} className={`schedule-row${isWorkshop(session) ? " workshop" : ""}`}>
+              <div className="schedule-time">{timeRange(session)}</div>
+              <div>
+                <h3>{session.title}</h3>
+                {session.preview && <span className="badge orange">Publishing soon</span>}
+                {session.description && (
+                  <div className="agenda-html" dangerouslySetInnerHTML={{ __html: agendaHtml(session.description) }} />
+                )}
+                {session.location && (
+                  <div className="location">
+                    <Icon name="pin" /> {session.location}
                   </div>
-                  <div>
-                    <h3 className="font-display text-2xl font-semibold tracking-tight text-deep">{session.title}</h3>
-                    {session.location && <p className="mt-2 text-navy/70">{session.location}</p>}
-                    {session.description && (
-                      <div
-                        className="agenda-html mt-4 max-w-3xl text-lg leading-snug text-deep/80"
-                        dangerouslySetInnerHTML={{ __html: agendaHtml(session.description) }}
-                      />
-                    )}
-                    {session.speakers.length > 0 && (
-                      <ul className="mt-6 flex flex-wrap gap-6">
-                        {session.speakers.map((speaker) => (
-                          <Speaker key={speaker.id} speaker={speaker} />
-                        ))}
-                      </ul>
-                    )}
-                    {session.sponsors.length > 0 && (
-                      <div className="mt-6 border-t border-navy/10 pt-4">
-                        <p className="font-display text-xs font-semibold uppercase tracking-[0.16em] text-navy/55">Sponsored by</p>
-                        <ul className="mt-3 flex flex-wrap items-center gap-6">
-                          {session.sponsors.map((sponsor) => (
-                            <Sponsor key={sponsor.id} sponsor={sponsor} />
-                          ))}
-                        </ul>
-                      </div>
-                    )}
+                )}
+                {isWorkshop(session) && (
+                  <Link href="/workshops" className="text-link">
+                    Choose a workshop
+                  </Link>
+                )}
+                {/tour/i.test(session.title) && (
+                  <Link href="/ecosystem#tours" className="text-link">
+                    View tour information
+                  </Link>
+                )}
+                {session.speakers.length > 0 && (
+                  <ul className="agenda-people">
+                    {session.speakers.map((speaker) => (
+                      <Speaker key={speaker.id} speaker={speaker} />
+                    ))}
+                  </ul>
+                )}
+                {session.sponsors.length > 0 && (
+                  <div className="agenda-sponsors">
+                    <p className="small">Sponsored by</p>
+                    <ul>
+                      {session.sponsors.map((sponsor) => (
+                        <Sponsor key={sponsor.id} sponsor={sponsor} />
+                      ))}
+                    </ul>
                   </div>
-                </div>
-              </li>
-            ))}
-          </motion.ol>
-        )}
+                )}
+              </div>
+            </li>
+          ))}
+        </motion.ol>
       </AnimatePresence>
+      <div className="intro-note agenda-note">
+        Workshop activities, facilitators, tour logistics, and session times remain subject to confirmation.
+      </div>
+      <div className="actions">
+        <Link href="/workshops" className="btn btn-dark">
+          Choose my workshops
+        </Link>
+        <button className="btn btn-outline" type="button" onClick={saveDates}>
+          Save the event dates
+        </button>
+      </div>
     </div>
   );
 }
@@ -232,21 +196,15 @@ function Speaker({ speaker }: { speaker: AgendaPerson }) {
     .join("")
     .toUpperCase();
   return (
-    <li className="flex w-40 flex-col items-center text-center">
-      <div className="grid h-16 w-16 place-items-center overflow-hidden rounded-full bg-cream-deep ring-2 ring-navy/10">
-        {speaker.photo ? (
-          <img src={speaker.photo} alt="" className="h-full w-full object-cover" />
-        ) : (
-          <span className="font-display text-sm font-semibold text-navy">{initials}</span>
-        )}
+    <li className="speaker-feature">
+      <div className="initials">
+        {speaker.photo ? <img src={speaker.photo} alt="" /> : initials}
       </div>
-      <p className="mt-2 font-display text-sm font-semibold text-deep">{speaker.name}</p>
-      <p className="text-base leading-snug text-navy/65">
-        {[speaker.title, speaker.company].filter(Boolean).join(" · ")}
-      </p>
-      {speaker.companyLogo && (
-        <img src={speaker.companyLogo} alt="" className="mt-2 h-8 w-auto max-w-24 object-contain" />
-      )}
+      <div>
+        <h3>{speaker.name}</h3>
+        <p>{[speaker.title, speaker.company].filter(Boolean).join(" · ")}</p>
+        {speaker.companyLogo && <img src={speaker.companyLogo} alt="" className="agenda-logo" />}
+      </div>
     </li>
   );
 }
@@ -254,11 +212,7 @@ function Speaker({ speaker }: { speaker: AgendaPerson }) {
 function Sponsor({ sponsor }: { sponsor: AgendaSponsor }) {
   return (
     <li>
-      {sponsor.logo ? (
-        <img src={sponsor.logo} alt={sponsor.name} className="h-10 w-auto max-w-36 object-contain" />
-      ) : (
-        <span className="text-base text-navy/70">{sponsor.name}</span>
-      )}
+      {sponsor.logo ? <img src={sponsor.logo} alt={sponsor.name} className="agenda-logo" /> : <span>{sponsor.name}</span>}
     </li>
   );
 }

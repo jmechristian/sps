@@ -123,21 +123,35 @@ export const faqs: FaqItem[] = [
     category: "Registration",
     question: "Is registration open, and what does it cost?",
     answer:
-      "Registration is not open yet, and pricing has not been announced. The registration form on this site is a preview of the steps. It does not submit.",
+      "Yes. Registration is $799 per ticket and includes the April 19 reception and the April 20 summit. A room at the James F. Martin Inn is booked separately.",
+  },
+  {
+    id: "workshop-choice",
+    category: "Workshops",
+    question: "How do the workshops work?",
+    answer:
+      "Twelve topics run across four 30-minute rounds: two in the morning and two in the afternoon. Save up to two morning and two afternoon workshops in your summit plan. Saving a workshop does not reserve a seat.",
+  },
+  {
+    id: "what-to-bring",
+    category: "Workshops",
+    question: "What should I bring?",
+    answer:
+      "A non-confidential package sample or photographs, a clear improvement goal, and any specifications you are comfortable sharing. Check with the event team before bringing anything that needs special handling.",
   },
   {
     id: "included",
     category: "Registration",
     question: "What is included?",
     answer:
-      "The published plan is a cocktail reception on April 19 and a one-day summit on April 20, including hands-on Packaging Labs. A full inclusion list will be posted when registration opens.",
+      "The ticket includes the April 19 reception and the April 20 summit, with workshop rounds and campus tours on the published agenda. A room at the inn is booked separately.",
   },
   {
     id: "speak",
     category: "Program",
     question: "How do I propose a talk?",
     answer:
-      "Use the speaker interest form. Include the topic and what a packaging engineer should be able to do with it. The team follows up by email.",
+      "Use the workshop interest form. Include the package or process you want people to work on, and what they should leave able to do. The team follows up by email.",
   },
   {
     id: "sponsor",

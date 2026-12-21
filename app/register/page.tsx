@@ -11,14 +11,21 @@ export default function RegisterPage() {
   return (
     <>
       <PageHeader
-        eyebrow="April 19–20, 2027"
-        title="Focus on"
-        accent="your challenge."
-        lede="Bring a packaging challenge you want to work through, or network with southeastern packaging professionals."
+        eyebrow="Register"
+        title={
+          <>
+            Start with
+            <br />
+            your packaging goal.
+          </>
+        }
+        lede="Tell us what you want to improve and which capabilities you want to explore. The registration experience should help make your time at the summit relevant."
       />
-      <div className="mx-auto max-w-6xl px-5 py-20">
-        <RegisterWizard />
-      </div>
+      <section className="section">
+        <div className="wrap">
+          <RegisterWizard />
+        </div>
+      </section>
     </>
   );
 }

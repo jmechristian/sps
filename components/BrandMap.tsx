@@ -8,6 +8,7 @@ import MapboxMap, {
   type MapRef,
 } from 'react-map-gl/mapbox';
 import 'mapbox-gl/dist/mapbox-gl.css';
+import { Icon } from '@/components/Icon';
 import type { BrandPlace } from '@/lib/brand-map';
 
 const TOKEN = process.env.NEXT_PUBLIC_MAPBOX_TOKEN || '';
@@ -36,6 +37,8 @@ export function BrandMap({ places }: { places: BrandPlace[] }) {
   const [active, setActive] = useState(false);
   const [ready, setReady] = useState(false);
   const [filter, setFilter] = useState('All');
+  const [query, setQuery] = useState('');
+  const [region, setRegion] = useState('All');
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
@@ -46,9 +49,25 @@ export function BrandMap({ places }: { places: BrandPlace[] }) {
     };
   }, []);
 
+  const regions = useMemo(
+    () => [...new Set(places.map((place) => place.region).filter(Boolean))].sort(),
+    [places],
+  );
+
+  const scoped = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return places.flatMap((place) => {
+      if (region !== 'All' && place.region !== region) return [];
+      const where = `${place.city} ${place.region}`.toLowerCase();
+      if (!needle || where.includes(needle)) return [place];
+      const brands = place.brands.filter((brand) => brand.name.toLowerCase().includes(needle));
+      return brands.length ? [{ ...place, brands, count: brands.length }] : [];
+    });
+  }, [places, query, region]);
+
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const place of places) {
+    for (const place of scoped) {
       for (const brand of place.brands) {
         if (brand.category)
           counts.set(brand.category, (counts.get(brand.category) || 0) + 1);
@@ -57,17 +76,17 @@ export function BrandMap({ places }: { places: BrandPlace[] }) {
     return [...counts.entries()].sort(
       (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
     );
-  }, [places]);
+  }, [scoped]);
 
   const visible = useMemo(() => {
-    if (filter === 'All') return places;
-    return places
+    if (filter === 'All') return scoped;
+    return scoped
       .map((place) => ({
         ...place,
         brands: place.brands.filter((brand) => brand.category === filter),
       }))
       .filter((place) => place.brands.length > 0);
-  }, [filter, places]);
+  }, [filter, scoped]);
 
   const selected = visible.find((place) => place.id === selectedId) || null;
 
@@ -99,13 +118,57 @@ export function BrandMap({ places }: { places: BrandPlace[] }) {
 
   if (!TOKEN) {
     return (
-      <p className='mt-8 text-cream/75'>The map token is not configured.</p>
+      <p className='text-muted'>The map token is not configured.</p>
     );
   }
 
   return (
-    <div className='mt-8'>
-      <div className='flex flex-wrap gap-2'>
+    <div className='regional-map' style={{ marginTop: 28, background: '#fffdf9', border: '1px solid var(--line)' }}>
+      <div className='regional-map-controls' style={{ display: 'flex', gap: 15, padding: 22, borderBottom: '1px solid var(--line)', flexWrap: 'wrap' }}>
+        <label className='search-input' style={{ flex: 1, maxWidth: 'none' }}>
+          <Icon name='search' />
+          <span className='sr-only'>Search the map by company or city</span>
+          <input
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setSelectedId(null);
+            }}
+            placeholder='Search company or city'
+          />
+        </label>
+        <label className='map-state-field' style={{ minWidth: 205 }}>
+          <span className='sr-only'>Filter the map by state</span>
+          <select
+            value={region}
+            onChange={(event) => {
+              setRegion(event.target.value);
+              setSelectedId(null);
+            }}
+            style={{ width: '100%', height: 51, border: '1px solid #c9bfae', padding: '12px 15px', background: '#fff' }}
+          >
+            <option value='All'>All states</option>
+            {regions.map((item) => (
+              <option key={item} value={item}>
+                {item}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          type='button'
+          onClick={() => {
+            setQuery('');
+            setRegion('All');
+            setFilter('All');
+            setSelectedId(null);
+          }}
+          className='map-reset'
+        >
+          Reset map
+        </button>
+      </div>
+      <div className='regional-map-categories' style={{ display: 'flex', flexWrap: 'wrap', gap: 8, padding: '15px 22px', background: '#f7f4ef', borderBottom: '1px solid var(--line)' }}>
         <FilterChip
           active={filter === 'All'}
           color='#f7f4ef'
@@ -128,7 +191,7 @@ export function BrandMap({ places }: { places: BrandPlace[] }) {
           />
         ))}
       </div>
-      <div className='mt-4 overflow-hidden rounded-3xl border border-white/10 shadow-[0_24px_60px_rgba(0,0,0,0.28)]'>
+      <div>
         {active ? (
         <MapboxMap
           ref={mapRef}
@@ -167,7 +230,7 @@ export function BrandMap({ places }: { places: BrandPlace[] }) {
                   className={
                     count === 1
                       ? 'block h-3.5 w-3.5 rounded-full border-2 border-white shadow'
-                      : 'grid h-7 min-w-7 place-items-center rounded-full border-2 border-white px-1 font-display text-[11px] font-semibold text-white shadow'
+                      : 'grid h-7 min-w-7 place-items-center rounded-full border-2 border-white px-1 text-[11px] font-semibold text-white shadow'
                   }
                   style={{ background: color }}
                 >
@@ -187,7 +250,7 @@ export function BrandMap({ places }: { places: BrandPlace[] }) {
               className='brand-map-popup'
               maxWidth='280px'
             >
-              <p className='font-display text-sm font-semibold text-[#071e36]'>
+              <p className='text-sm font-semibold text-[#071e36]'>
                 {[selected.city, selected.region].filter(Boolean).join(', ')}
               </p>
               <ul className='mt-2 max-h-56 space-y-2 overflow-y-auto pr-1'>
@@ -214,7 +277,7 @@ export function BrandMap({ places }: { places: BrandPlace[] }) {
           )}
         </MapboxMap>
         ) : (
-          <div className='h-[560px] bg-white/10' />
+          <div className='h-[560px] bg-cream-deep' />
         )}
       </div>
     </div>
@@ -237,10 +300,8 @@ function FilterChip({
       type='button'
       onClick={onClick}
       aria-pressed={active}
-      className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 font-display text-xs font-semibold tracking-wide ${
-        active
-          ? 'border-transparent bg-cream text-deep'
-          : 'border-white/20 text-cream/90'
+      className={`inline-flex items-center gap-2 border px-3 py-1.5 text-xs font-semibold tracking-wide ${
+        active ? 'border-navy bg-navy text-cream' : 'border-[#c9bfae] bg-white text-deep'
       }`}
     >
       <span className='h-2 w-2 rounded-full' style={{ background: color }} />

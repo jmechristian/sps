@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { Eyebrow } from "@/components/Blocks";
 import { InterestForm } from "@/components/InterestForm";
 import { PageHeader } from "@/components/PageHeader";
 import { SchoolLink } from "@/components/SchoolLink";
 
 export const metadata: Metadata = {
-  title: "Speak",
-  description: "Propose a talk for the Southeastern Packaging Summit.",
+  title: "Lead a workshop",
+  description: "Propose a working session for the Southeastern Packaging Summit.",
 };
 
 const fields = [
@@ -13,42 +14,81 @@ const fields = [
   { name: "company", label: "Company", required: true },
   { name: "title", label: "Job title", required: true },
   { name: "email", label: "Email", type: "email" as const, required: true },
-  {
-    name: "description",
-    label: "Topic",
-    required: true,
-    textarea: true,
-  },
-  {
-    name: "objectives",
-    label: "What should an engineer leave knowing?",
-    required: true,
-    textarea: true,
-  },
+  { name: "description", label: "Topic", required: true, textarea: true },
+  { name: "objectives", label: "What should an engineer leave knowing?", required: true, textarea: true },
 ];
 
 export default function SpeakPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Call for content"
-        title="Speak"
-        accent="to engineers."
-        lede="If you have a packaging problem you have solved, a method you can defend, or a lab result worth putting in front of engineers, send it. The team reads every note."
+        eyebrow="Lead a workshop"
+        title={
+          <>
+            Bring expertise
+            <br />
+            people can use.
+          </>
+        }
+        lede="Help packaging teams work through a real challenge. Propose a focused working session grounded in materials, process, technology, and practical decisions."
       />
-      <div className="mx-auto max-w-3xl px-5 py-20">
-        <InterestForm
-          endpoint="/api/speak"
-          fields={fields}
-          submitLabel="Send speaker interest"
-          successTitle="We have your topic."
-          successBody={
-            <>
-              A note is on its way to the <SchoolLink className="font-semibold text-navy underline decoration-orange underline-offset-4 hover:text-orange" /> team. They will follow up at the email you gave us.
-            </>
-          }
-        />
-      </div>
+      <section className="section">
+        <div className="wrap grid-3">
+          <div className="involvement-card">
+            <Eyebrow>Make it tangible</Eyebrow>
+            <h3>Start with a package.</h3>
+            <p>Use a sample, process, or case that gives participants something specific to inspect and discuss.</p>
+          </div>
+          <div className="involvement-card">
+            <Eyebrow>Make it participatory</Eyebrow>
+            <h3>Give people a task.</h3>
+            <p>Propose a short exercise that helps attendees apply the idea to their own packaging.</p>
+          </div>
+          <div className="involvement-card">
+            <Eyebrow>Make it useful</Eyebrow>
+            <h3>Define the takeaway.</h3>
+            <p>Help participants leave with a question answered, an option to evaluate, or a next step to pursue.</p>
+          </div>
+        </div>
+      </section>
+      <section className="section white">
+        <div className="wrap form-layout">
+          <div className="form-panel">
+            <Eyebrow>Propose a contribution</Eyebrow>
+            <h2>
+              What could you help
+              <br />
+              someone improve?
+            </h2>
+            <InterestForm
+              endpoint="/api/speak"
+              fields={fields}
+              submitLabel="Send speaker interest"
+              successTitle="We have your topic."
+              successBody={
+                <>
+                  A note is on its way to the <SchoolLink className="text-link" /> team. They will follow up at the email you gave us.
+                </>
+              }
+            />
+          </div>
+          <aside>
+            <div className="plan-note">
+              <h3>
+                A working session,
+                <br />
+                built around a decision.
+              </h3>
+              <p>A useful proposal makes the participant’s task clear: what they will examine, which tradeoffs they will discuss, and what they can do next.</p>
+              <div className="conversation-prompts">
+                <p>What should they bring?</p>
+                <p>What should they try?</p>
+                <p>What should they ask next?</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
     </>
   );
 }
