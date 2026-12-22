@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { Eyebrow, PageLinks, Photo } from "@/components/Blocks";
 import { ClosingCta } from "@/components/ClosingCta";
 import { Icon, type IconName } from "@/components/Icon";
 import { PageHeader } from "@/components/PageHeader";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "People & Suppliers",
   description: "Meet packaging teams, suppliers, and co-manufacturers through the work at the Southeastern Packaging Summit.",
-};
+  path: "/people",
+});
 
 const roles: [IconName, string, string][] = [
   ["box", "Brand & packaging teams", "Bring the product requirements, performance targets, and the packaging choices you need to make."],

@@ -1,5 +1,4 @@
 import { Suspense } from "react";
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Eyebrow } from "@/components/Blocks";
@@ -9,11 +8,14 @@ import { SummitPlanEditor } from "@/components/SummitPlanEditor";
 import { SchoolLink } from "@/components/SchoolLink";
 import { EVENT } from "@/lib/event";
 import { ATTENDEE_LABELS, TICKET_PRICE, getRegistrant } from "@/lib/registrants";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Registration",
   description: "Your Southeastern Packaging Summit registration.",
-};
+  path: "/registrants",
+  index: false,
+});
 
 export default function RegistrantPage({ params }: { params: Promise<{ id: string }> }) {
   return (

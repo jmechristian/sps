@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import { ClosingCta } from "@/components/ClosingCta";
 import { PageHeader } from "@/components/PageHeader";
 import { SummitPlanEditor } from "@/components/SummitPlanEditor";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "My summit plan",
   description: "Save workshop interests and a packaging challenge for the Southeastern Packaging Summit.",
-};
+  path: "/my-summit",
+});
 
 export default function MySummitPage() {
   return (

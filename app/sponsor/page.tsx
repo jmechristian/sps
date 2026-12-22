@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import { CheckList, Eyebrow } from "@/components/Blocks";
 import { Icon } from "@/components/Icon";
 import { InterestForm } from "@/components/InterestForm";
 import { PageHeader } from "@/components/PageHeader";
 import { SchoolLink } from "@/components/SchoolLink";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Sponsor",
   description: "Tell the Packaging School you want to sponsor the Southeastern Packaging Summit.",
-};
+  path: "/sponsor",
+});
 
 const fields = [
   { name: "name", label: "Full name", required: true },

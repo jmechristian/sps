@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Eyebrow, PageLinks } from "@/components/Blocks";
@@ -7,11 +6,13 @@ import { Icon } from "@/components/Icon";
 import { PageHeader } from "@/components/PageHeader";
 import { EVENT } from "@/lib/event";
 import { roomBlock } from "@/lib/room-block";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Plan your visit",
   description: "Hotel, directions, and the Madren Conference Center at Clemson University.",
-};
+  path: "/travel",
+});
 
 const maps = "https://www.google.com/maps/search/?api=1&query=Madren+Conference+Center+230+Madren+Center+Drive+Clemson+SC";
 const booking = "https://reservations.travelclick.com/110465?groupID=5509073";

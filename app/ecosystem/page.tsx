@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CampusPhoto, Eyebrow, MapCrosslink, Photo } from "@/components/Blocks";
 import { ClosingCta } from "@/components/ClosingCta";
 import { Icon, type IconName } from "@/components/Icon";
 import { PageHeader } from "@/components/PageHeader";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Campus & Tours",
   description: "April 19 campus tours and the packaging facilities around the Southeastern Packaging Summit.",
-};
+  path: "/ecosystem",
+});
 
 const facilities: { icon: IconName; name: string; description: string; use: string; source: string; label: string }[] = [
   {

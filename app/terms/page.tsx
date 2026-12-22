@@ -1,12 +1,13 @@
-import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
 import { SchoolLink } from "@/components/SchoolLink";
 import { EVENT } from "@/lib/event";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Event terms",
   description: "Registration terms for the Southeastern Packaging Summit.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

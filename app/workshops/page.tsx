@@ -1,16 +1,17 @@
-import type { Metadata } from "next";
 import { Suspense } from "react";
 import Link from "next/link";
 import { CheckList, Eyebrow, Lenses, PageLinks, Photo } from "@/components/Blocks";
 import { ClosingCta } from "@/components/ClosingCta";
 import { PageHeader } from "@/components/PageHeader";
 import { WorkshopCatalog } from "@/components/WorkshopCatalog";
+import { pageMetadata } from "@/lib/seo";
 import { workshops } from "@/lib/workshops";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Workshops",
   description: "Twelve packaging workshops. Choose two morning and two afternoon sessions for your summit plan.",
-};
+  path: "/workshops",
+});
 
 export default function WorkshopsPage() {
   return (

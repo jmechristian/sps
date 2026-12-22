@@ -1,11 +1,12 @@
-import type { Metadata } from "next";
 import { PageHeader } from "@/components/PageHeader";
 import { RegisterWizard } from "@/components/RegisterWizard";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Register",
   description: "Register for the Southeastern Packaging Summit. Focus on your packaging challenge, or network with southeastern packaging professionals.",
-};
+  path: "/register",
+});
 
 export default function RegisterPage() {
   return (

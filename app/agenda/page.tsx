@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { AgendaBoard } from "@/components/AgendaBoard";
 import { ClosingCta } from "@/components/ClosingCta";
@@ -6,11 +5,13 @@ import { Eyebrow } from "@/components/Blocks";
 import { PageHeader } from "@/components/PageHeader";
 import { getEventContent } from "@/lib/appsync";
 import { previewSessions } from "@/lib/content";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Agenda",
   description: "The published April 19–20 program for the Southeastern Packaging Summit. All times are Eastern.",
-};
+  path: "/agenda",
+});
 
 export default async function AgendaPage() {
   const { sessions } = await getEventContent();

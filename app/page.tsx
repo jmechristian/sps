@@ -7,48 +7,22 @@ import { People } from "@/components/People";
 import { WorkshopCard } from "@/components/WorkshopCard";
 import { getEventContent } from "@/lib/appsync";
 import { getBrandMap } from "@/lib/brand-map";
-import { EVENT } from "@/lib/event";
+import { DEFAULT_DESCRIPTION, eventLd, pageMetadata } from "@/lib/seo";
 import { workshops } from "@/lib/workshops";
 
 const featured = [workshops[0], workshops[6], workshops[11]].filter(Boolean);
 
-const eventLd = {
-  "@context": "https://schema.org",
-  "@type": "Event",
-  name: EVENT.name,
-  startDate: "2027-04-19",
-  endDate: "2027-04-20",
-  eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
-  eventStatus: "https://schema.org/EventScheduled",
-  description:
-    "Work on your packaging with the people who can improve it. Explore materials, process, and technology through hands-on workshops in Clemson’s packaging ecosystem.",
-  location: {
-    "@type": "Place",
-    name: `${EVENT.venue} at ${EVENT.campus}`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: EVENT.address,
-      addressLocality: "Clemson",
-      addressRegion: "SC",
-      postalCode: "29634",
-      addressCountry: "US",
-    },
-  },
-  organizer: {
-    "@type": "Organization",
-    name: "The Packaging School",
-    url: "https://www.packagingschool.com",
-    email: EVENT.email,
-    telephone: EVENT.phone,
-  },
-};
+export const metadata = pageMetadata({
+  description: DEFAULT_DESCRIPTION,
+  path: "/",
+});
 
 export default async function HomePage() {
   const [{ speakers, sponsors }, places] = await Promise.all([getEventContent(), getBrandMap()]);
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(eventLd()) }} />
       <section className="hero">
         <div className="wrap">
           <div>

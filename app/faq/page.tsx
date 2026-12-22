@@ -1,18 +1,33 @@
-import type { Metadata } from "next";
 import { ClosingCta } from "@/components/ClosingCta";
 import { FaqList } from "@/components/FaqList";
 import { PageHeader } from "@/components/PageHeader";
 import { faqs } from "@/lib/content";
 import { EVENT } from "@/lib/event";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "FAQ",
   description: "Dates, audience, labs, registration, travel, and contact for the Southeastern Packaging Summit.",
+  path: "/faq",
+});
+
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.answer,
+    },
+  })),
 };
 
 export default function FaqPage() {
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <PageHeader
         eyebrow="Questions & answers"
         title={

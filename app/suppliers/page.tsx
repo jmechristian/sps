@@ -1,15 +1,16 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { CapabilityBrowser } from "@/components/CapabilityBrowser";
 import { CheckList, Eyebrow, MapCrosslink, Photo } from "@/components/Blocks";
 import { ClosingCta } from "@/components/ClosingCta";
 import { PageHeader } from "@/components/PageHeader";
 import { capabilities } from "@/lib/capabilities";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Packaging capabilities",
   description: "Find the materials, processes, and technologies to discuss at the Southeastern Packaging Summit.",
-};
+  path: "/suppliers",
+});
 
 export default function SuppliersPage() {
   return (

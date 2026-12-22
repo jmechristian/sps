@@ -1,14 +1,15 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandMapSection } from "@/components/BrandMapSection";
 import { CheckList, Eyebrow } from "@/components/Blocks";
 import { PageHeader } from "@/components/PageHeader";
 import { getBrandMap } from "@/lib/brand-map";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = pageMetadata({
   title: "Regional map",
   description: "Search packaging companies and cities across the Southeast.",
-};
+  path: "/map",
+});
 
 export default async function MapPage() {
   const places = await getBrandMap();

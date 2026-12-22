@@ -1,23 +1,24 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CheckList, Eyebrow } from "@/components/Blocks";
 import { PageHeader } from "@/components/PageHeader";
 import { SaveWorkshopButton, WorkshopCard } from "@/components/WorkshopCard";
+import { pageMetadata } from "@/lib/seo";
 import { getWorkshop, workshops } from "@/lib/workshops";
 
 export function generateStaticParams() {
   return workshops.map((workshop) => ({ slug: workshop.id }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const workshop = getWorkshop(slug);
   if (!workshop) return { title: "Workshop" };
-  return {
+  return pageMetadata({
     title: workshop.title,
     description: workshop.summary,
-  };
+    path: `/workshops/${workshop.id}`,
+  });
 }
 
 export default async function WorkshopPage({ params }: { params: Promise<{ slug: string }> }) {
