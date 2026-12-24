@@ -61,10 +61,10 @@ export default async function HomePage() {
           </div>
           <div className="hero-image">
             <img
-              src="/conversation.webp"
-              alt="Packaging professionals discussing a real project around a table at the Automotive Packaging Summit"
-              width={853}
-              height={784}
+              src="/Hurleyhome.png"
+              alt="A packaging specialist demonstrating a 3D-printed prototype beside a MakerBot printer in a Clemson lab"
+              width={1920}
+              height={1080}
               fetchPriority="high"
             />
             <div className="hero-note">
@@ -230,11 +230,11 @@ export default async function HomePage() {
                 around packaging.
               </>
             }
-            src="/Hurleyhome.png"
-            alt="A packaging specialist demonstrating a 3D-printed prototype beside a MakerBot printer in a Clemson lab"
-            objectPosition="42% 28%"
-            width={1920}
-            height={1080}
+            src="/clemson.jpg"
+            alt="Tillman Hall and the Clemson tiger paw on the Clemson University campus"
+            objectPosition="center 40%"
+            width={660}
+            height={464}
           />
           <div>
             <Eyebrow>The Clemson advantage</Eyebrow>

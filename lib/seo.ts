@@ -9,7 +9,7 @@ export const OG_IMAGE = {
   url: "/og.jpg",
   width: 1200,
   height: 630,
-  alt: "A packaging specialist examining a clear prototype container in a Clemson packaging lab",
+  alt: "A packaging specialist demonstrating a 3D-printed prototype beside a MakerBot printer in a Clemson lab",
 } as const;
 
 export function absoluteUrl(path = "/") {

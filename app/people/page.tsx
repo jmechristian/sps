@@ -44,8 +44,9 @@ export default function PeoplePage() {
             ]}
           />
         }
-        image="conversation"
-        imageAlt="Original Automotive Packaging Summit event photography"
+        imageSrc="/Hurleyhome.png"
+        imageAlt="A packaging specialist demonstrating a 3D-printed prototype beside a MakerBot printer in a Clemson lab"
+        imagePosition="28% 30%"
       />
       <section className="section">
         <div className="wrap">
